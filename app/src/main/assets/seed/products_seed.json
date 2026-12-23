@@ -1,0 +1,242 @@
+[
+  {
+    "barcode": "6921168593699",
+    "name": "东方树叶 茉莉花茶 (500ml)",
+    "brand": "农夫山泉",
+    "category": "无糖茶饮",
+    "rawIngredients": "水、茉莉花茶、维生素C、碳酸氢钠",
+    "nutritionJson": "{\"energy_kj\":0,\"sugar_g\":0,\"fat_g\":0,\"sodium_mg\":10}"
+  },
+  {
+    "barcode": "6921168509256",
+    "name": "农夫山泉 饮用天然水 (550ml)",
+    "brand": "农夫山泉",
+    "category": "瓶装水",
+    "rawIngredients": "天然水",
+    "nutritionJson": "{\"energy_kj\":0,\"sugar_g\":0,\"fat_g\":0,\"sodium_mg\":0}"
+  },
+  {
+    "barcode": "6901939621257",
+    "name": "可口可乐 汽水 (500ml)",
+    "brand": "可口可乐",
+    "category": "碳酸饮料",
+    "rawIngredients": "水、果葡糖浆、白砂糖、二氧化碳、焦糖色(亚硫酸铵法)、磷酸、咖啡因",
+    "nutritionJson": "{\"energy_kj\":180,\"sugar_g\":10.6,\"fat_g\":0,\"sodium_mg\":12}"
+  },
+  {
+    "barcode": "6928804011142",
+    "name": "可口可乐 零度无糖汽水 (500ml)",
+    "brand": "可口可乐",
+    "category": "无糖碳酸饮料",
+    "rawIngredients": "水、二氧化碳、焦糖色(亚硫酸铵法)、磷酸、阿斯巴甜、苯甲酸钠、安赛蜜、柠檬酸钠、咖啡因、食用香精",
+    "nutritionJson": "{\"energy_kj\":0,\"sugar_g\":0,\"fat_g\":0,\"sodium_mg\":16}"
+  },
+  {
+    "barcode": "6970626510019",
+    "name": "元气森林 白桃味苏打气泡水 (480ml)",
+    "brand": "元气森林",
+    "category": "气泡水",
+    "rawIngredients": "水、赤藓糖醇、二氧化碳、柠檬酸、碳酸氢钠、三氯蔗糖、食用香精",
+    "nutritionJson": "{\"energy_kj\":0,\"sugar_g\":0,\"fat_g\":0,\"sodium_mg\":18}"
+  },
+  {
+    "barcode": "6920459905018",
+    "name": "康师傅 冰红茶 柠檬口味 (500ml)",
+    "brand": "康师傅",
+    "category": "茶饮料",
+    "rawIngredients": "水、白砂糖、果葡糖浆、红茶、浓缩柠檬汁、柠檬酸、柠檬酸钠、焦糖色、维生素C、食用香精",
+    "nutritionJson": "{\"energy_kj\":165,\"sugar_g\":9.7,\"fat_g\":0,\"sodium_mg\":25}"
+  },
+  {
+    "barcode": "6907992512570",
+    "name": "伊利 纯牛奶 (250ml)",
+    "brand": "伊利",
+    "category": "纯牛奶",
+    "rawIngredients": "生牛乳",
+    "nutritionJson": "{\"energy_kj\":272,\"sugar_g\":4.8,\"fat_g\":3.8,\"sodium_mg\":55}"
+  },
+  {
+    "barcode": "6923644240229",
+    "name": "蒙牛 特仑苏纯牛奶 (250ml)",
+    "brand": "蒙牛",
+    "category": "纯牛奶",
+    "rawIngredients": "生牛乳",
+    "nutritionJson": "{\"energy_kj\":290,\"sugar_g\":4.9,\"fat_g\":4.4,\"sodium_mg\":60}"
+  },
+  {
+    "barcode": "6901294162167",
+    "name": "奥利奥 原味夹心饼干",
+    "brand": "亿滋",
+    "category": "夹心饼干",
+    "rawIngredients": "小麦粉、白砂糖、精炼植物油（棕榈油）、可可粉、淀粉、果葡糖浆、膨松剂（碳酸氢钠、碳酸氢铵）、食用盐、大豆磷脂、食用香精",
+    "nutritionJson": "{\"energy_kj\":2021,\"sugar_g\":36.0,\"fat_g\":21.3,\"sodium_mg\":450}"
+  },
+  {
+    "barcode": "6924743912028",
+    "name": "乐事 美国经典原味薯片",
+    "brand": "乐事",
+    "category": "膨化零食",
+    "rawIngredients": "马铃薯、精炼植物油（棕榈油）、食用盐",
+    "nutritionJson": "{\"energy_kj\":2270,\"sugar_g\":1.2,\"fat_g\":34.0,\"sodium_mg\":510}"
+  },
+  {
+    "barcode": "6935284410018",
+    "name": "卫龙 大面筋 辣条",
+    "brand": "卫龙",
+    "category": "调味面制品",
+    "rawIngredients": "小麦粉、饮用水、大豆油、食用盐、白砂糖、辣椒、香辛料、甘油、单，双甘油脂肪酸酯、谷氨酸钠、5'-呈味核苷酸二钠、碳酸钙、三氯蔗糖、纽甜、特丁基对苯二酚、食用香精",
+    "nutritionJson": "{\"energy_kj\":1690,\"sugar_g\":8.0,\"fat_g\":17.5,\"sodium_mg\":2480}"
+  },
+  {
+    "barcode": "6902538005141",
+    "name": "王老吉 凉茶植物饮料 (310ml)",
+    "brand": "王老吉",
+    "category": "植物饮料",
+    "rawIngredients": "水、白砂糖、仙草、鸡蛋花、布渣叶、菊花、金银花、夏枯草、甘草",
+    "nutritionJson": "{\"energy_kj\":150,\"sugar_g\":8.8,\"fat_g\":0,\"sodium_mg\":10}"
+  },
+  {
+    "barcode": "6902083890018",
+    "name": "红牛 维生素风味饮料 (250ml)",
+    "brand": "红牛",
+    "category": "功能饮料",
+    "rawIngredients": "水、白砂糖、牛磺酸、柠檬酸、柠檬酸钠、赖氨酸、咖啡因、烟酰胺、维生素B6、维生素B12、柠檬黄、胭脂红、食用香精",
+    "nutritionJson": "{\"energy_kj\":235,\"sugar_g\":13.5,\"fat_g\":0,\"sodium_mg\":50}"
+  },
+  {
+    "barcode": "6920152411517",
+    "name": "旺仔牛奶 复原乳 (245ml)",
+    "brand": "旺旺",
+    "category": "调制乳",
+    "rawIngredients": "水、全脂乳粉、白砂糖、炼乳、单，双甘油脂肪酸酯、蔗糖脂肪酸酯、卡拉胶、食用香精",
+    "nutritionJson": "{\"energy_kj\":321,\"sugar_g\":10.2,\"fat_g\":3.2,\"sodium_mg\":65}"
+  },
+  {
+    "barcode": "6925303721367",
+    "name": "统一 阿萨姆原味奶茶 (500ml)",
+    "brand": "统一",
+    "category": "奶茶饮料",
+    "rawIngredients": "水、白砂糖、全脂乳粉、红茶、脱脂乳粉、稀奶油、植脂末（葡萄糖浆、氢化植物油、酪蛋白酸钠）、单，双甘油脂肪酸酯、碳酸氢钠、卡拉胶、维生素C、食用香精",
+    "nutritionJson": "{\"energy_kj\":215,\"sugar_g\":8.5,\"fat_g\":1.8,\"sodium_mg\":45}"
+  },
+  {
+    "barcode": "6901028180421",
+    "name": "香飘飘 原味冲泡奶茶",
+    "brand": "香飘飘",
+    "category": "冲调奶茶",
+    "rawIngredients": "白砂糖、植脂末（葡萄糖浆、氢化植物油、酪蛋白酸钠、单，双甘油脂肪酸酯、磷酸氢二钾、二氧化硅）、全脂乳粉、速溶茶粉、食用香精",
+    "nutritionJson": "{\"energy_kj\":1850,\"sugar_g\":45.0,\"fat_g\":13.0,\"sodium_mg\":160}"
+  },
+  {
+    "barcode": "6902890231011",
+    "name": "双汇 王中王 优级火腿肠",
+    "brand": "双汇",
+    "category": "肉制品",
+    "rawIngredients": "猪肉、水、鸡肉、淀粉、大豆蛋白、食用盐、白砂糖、香辛料、三聚磷酸钠、六偏磷酸钠、焦磷酸钠、谷氨酸钠、D-异抗坏血酸钠、卡拉胶、山梨酸钾、亚硝酸钠、红曲红、食用香精",
+    "nutritionJson": "{\"energy_kj\":950,\"sugar_g\":2.0,\"fat_g\":12.5,\"sodium_mg\":980}"
+  },
+  {
+    "barcode": "6922255451427",
+    "name": "三只松鼠 每日坚果 (25g)",
+    "brand": "三只松鼠",
+    "category": "坚果炒货",
+    "rawIngredients": "核桃仁、巴旦木、腰果、榛子仁、蓝莓干、蔓越莓干、红提干",
+    "nutritionJson": "{\"energy_kj\":2280,\"sugar_g\":16.0,\"fat_g\":38.0,\"sodium_mg\":15}"
+  },
+  {
+    "barcode": "6901424290020",
+    "name": "好丽友 巧克力派",
+    "brand": "好丽友",
+    "category": "烘焙糕点",
+    "rawIngredients": "小麦粉、白砂糖、葡萄糖浆、代可可脂、氢化植物油、全蛋液、可可粉、全脂乳粉、甘油、碳酸氢钠、磷酸二氢钙、明胶、大豆磷脂、单，双甘油脂肪酸酯、食用盐、食用香精",
+    "nutritionJson": "{\"energy_kj\":1850,\"sugar_g\":30.0,\"fat_g\":18.0,\"sodium_mg\":230}"
+  },
+  {
+    "barcode": "6921317905014",
+    "name": "简爱 0%蔗糖裸酸奶 (135g)",
+    "brand": "简爱",
+    "category": "低温酸奶",
+    "rawIngredients": "生牛乳、嗜热链球菌、保加利亚乳杆菌、嗜酸乳杆菌、乳双歧杆菌",
+    "nutritionJson": "{\"energy_kj\":310,\"sugar_g\":4.2,\"fat_g\":3.8,\"sodium_mg\":52}"
+  },
+  {
+    "barcode": "6901668053022",
+    "name": "康师傅 红烧牛肉面 (方便面)",
+    "brand": "康师傅",
+    "category": "方便速食",
+    "rawIngredients": "面饼：小麦粉、精炼棕榈油、淀粉、食用盐、碳酸钠、三聚磷酸钠、羧甲基纤维素钠、瓜尔胶、维生素E；调料包：精炼棕榈油、食用盐、谷氨酸钠、白砂糖、牛肉、香辛料、焦糖色、5'-呈味核苷酸二钠、特丁基对苯二酚、脱水蔬菜",
+    "nutritionJson": "{\"energy_kj\":1980,\"sugar_g\":3.5,\"fat_g\":22.0,\"sodium_mg\":2100}"
+  },
+  {
+    "barcode": "6907992502144",
+    "name": "安慕希 原味希腊风味酸奶 (205g)",
+    "brand": "伊利",
+    "category": "常温酸奶",
+    "rawIngredients": "生牛乳、白砂糖、乳清蛋白粉、羟丙基二淀粉磷酸酯、果胶、结冷胶、保加利亚乳杆菌、嗜热链球菌、食用香精",
+    "nutritionJson": "{\"energy_kj\":385,\"sugar_g\":9.5,\"fat_g\":3.1,\"sodium_mg\":68}"
+  },
+  {
+    "barcode": "6921168593064",
+    "name": "农夫山泉 NFC 100%橙汁 (300ml)",
+    "brand": "农夫山泉",
+    "category": "纯果汁",
+    "rawIngredients": "鲜橙汁（非浓缩还原）",
+    "nutritionJson": "{\"energy_kj\":186,\"sugar_g\":9.2,\"fat_g\":0,\"sodium_mg\":5}"
+  },
+  {
+    "barcode": "6901939621370",
+    "name": "雪碧 柠檬味汽水 (500ml)",
+    "brand": "可口可乐",
+    "category": "碳酸饮料",
+    "rawIngredients": "水、果葡糖浆、白砂糖、二氧化碳、柠檬酸、柠檬酸钠、苯甲酸钠、食用香精",
+    "nutritionJson": "{\"energy_kj\":189,\"sugar_g\":11.0,\"fat_g\":0,\"sodium_mg\":28}"
+  },
+  {
+    "barcode": "6928804011197",
+    "name": "怡宝 饮用纯净水 (555ml)",
+    "brand": "华润怡宝",
+    "category": "瓶装水",
+    "rawIngredients": "纯净水",
+    "nutritionJson": "{\"energy_kj\":0,\"sugar_g\":0,\"fat_g\":0,\"sodium_mg\":0}"
+  },
+  {
+    "barcode": "6920180200015",
+    "name": "三得利 无糖乌龙茶 (500ml)",
+    "brand": "三得利",
+    "category": "无糖茶饮",
+    "rawIngredients": "水、乌龙茶、维生素C、碳酸氢钠",
+    "nutritionJson": "{\"energy_kj\":0,\"sugar_g\":0,\"fat_g\":0,\"sodium_mg\":14}"
+  },
+  {
+    "barcode": "6901236341582",
+    "name": "达利园 软面包 (法式小面包)",
+    "brand": "达利园",
+    "category": "烘焙糕点",
+    "rawIngredients": "小麦粉、鸡蛋、白砂糖、精炼植物油（棕榈油）、麦芽糖浆、全脂乳粉、甘油、单，双甘油脂肪酸酯、山梨糖醇液、脱氢乙酸钠、丙酸钙、食用盐、酵母、食用香精",
+    "nutritionJson": "{\"energy_kj\":1590,\"sugar_g\":22.0,\"fat_g\":15.5,\"sodium_mg\":280}"
+  },
+  {
+    "barcode": "6901035614221",
+    "name": "雀巢 1+2 原味速溶咖啡",
+    "brand": "雀巢",
+    "category": "冲调咖啡",
+    "rawIngredients": "白砂糖、植脂末（葡萄糖浆、氢化植物油、酪蛋白酸钠、磷酸氢二钾、单，双甘油脂肪酸酯）、速溶咖啡、麦芽糊精、食用盐、食用香精",
+    "nutritionJson": "{\"energy_kj\":1890,\"sugar_g\":48.0,\"fat_g\":12.0,\"sodium_mg\":195}"
+  },
+  {
+    "barcode": "6922266413322",
+    "name": "海天 金标生抽 (酱油)",
+    "brand": "海天",
+    "category": "调味品",
+    "rawIngredients": "水、非转基因大豆、食用盐、小麦、白砂糖、谷氨酸钠、酵母抽提物、5'-呈味核苷酸二钠、苯甲酸钠、三氯蔗糖",
+    "nutritionJson": "{\"energy_kj\":245,\"sugar_g\":5.0,\"fat_g\":0,\"sodium_mg\":6900}"
+  },
+  {
+    "barcode": "6922266454295",
+    "name": "千禾 零添加特级生抽",
+    "brand": "千禾",
+    "category": "调味品",
+    "rawIngredients": "水、非转基因大豆、小麦、食用盐",
+    "nutritionJson": "{\"energy_kj\":280,\"sugar_g\":2.0,\"fat_g\":0,\"sodium_mg\":6500}"
+  }
+]

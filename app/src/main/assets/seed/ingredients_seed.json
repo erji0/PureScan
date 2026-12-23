@@ -1,0 +1,832 @@
+[
+  {
+    "name": "氢化植物油",
+    "aliases": "部分氢化植物油|氢化棕榈油|氢化大豆油|氢化菜籽油|起酥油|人造奶油|人造黄油|麦淇淋|植物奶油",
+    "category": "高风险油脂",
+    "riskLevel": "RED",
+    "basePenalty": 22,
+    "gbCode": "GB 28050",
+    "summary": "加工过程中易产生反式脂肪酸，长期摄入会升高低密度脂蛋白胆固醇，显著增加心血管疾病风险。",
+    "cautionTags": "减脂慎选|控糖慎选|儿童慎选|孕期慎选|反式脂肪风险"
+  },
+  {
+    "name": "植脂末",
+    "aliases": "奶精|咖啡伴侣|非乳制奶精",
+    "category": "高风险油脂",
+    "riskLevel": "RED",
+    "basePenalty": 18,
+    "gbCode": "QB/T 4791",
+    "summary": "通常由葡萄糖浆、氢化植物油和乳化剂复配而成，热量高且可能含反式脂肪酸，常用于廉价奶茶和速溶咖啡。",
+    "cautionTags": "减脂慎选|控糖慎选|儿童慎选|反式脂肪风险"
+  },
+  {
+    "name": "代可可脂",
+    "aliases": "精炼代可可脂|氢化代可可脂",
+    "category": "高风险油脂",
+    "riskLevel": "RED",
+    "basePenalty": 20,
+    "gbCode": "GB/T 19343",
+    "summary": "廉价巧克力中替代天然可可脂的工业油脂，饱和脂肪高且可能含有反式脂肪酸，不易代谢。",
+    "cautionTags": "减脂慎选|儿童慎选|反式脂肪风险"
+  },
+  {
+    "name": "果葡糖浆",
+    "aliases": "高果糖浆|高果糖玉米糖浆|HFCS|F42果葡糖浆|F55果葡糖浆|果糖糖浆",
+    "category": "游离添加糖",
+    "riskLevel": "RED",
+    "basePenalty": 16,
+    "gbCode": "GB/T 20882",
+    "summary": "奶茶与含糖饮料中最常见的液态糖，果糖直接在肝脏代谢，过量摄入易引发脂肪肝、痛风与肥胖。",
+    "cautionTags": "控糖慎选|减脂慎选|健身慎选"
+  },
+  {
+    "name": "脱氢乙酸钠",
+    "aliases": "脱氢乙酸|脱氢醋酸钠|INS 266",
+    "category": "防腐剂",
+    "riskLevel": "RED",
+    "basePenalty": 18,
+    "gbCode": "CNS 17.019",
+    "summary": "广谱防腐剂，新版国标 GB 2760-2024 已全面禁止其在面包、糕点、淀粉制品中使用，长期过量摄入存在肝肾代谢负担。",
+    "cautionTags": "儿童慎选|孕期慎选|防腐剂警示"
+  },
+  {
+    "name": "苯甲酸钠",
+    "aliases": "苯甲酸|安息香酸钠|INS 211|E211",
+    "category": "防腐剂",
+    "riskLevel": "RED",
+    "basePenalty": 15,
+    "gbCode": "CNS 17.002",
+    "summary": "常见化学防腐剂，在酸性环境下与维生素C共存时可能微量生成苯，儿童与孕期人群建议尽量回避。",
+    "cautionTags": "儿童慎选|孕期慎选|防腐剂警示"
+  },
+  {
+    "name": "亚硝酸钠",
+    "aliases": "亚硝酸钾|亚硝酸盐|INS 250|E250",
+    "category": "护色与防腐剂",
+    "riskLevel": "RED",
+    "basePenalty": 22,
+    "gbCode": "CNS 05.002",
+    "summary": "常用于火腿肠、培根等腌腊肉制品以防腐护色，在胃酸环境下可能与胺类结合生成致癌物亚硝胺，应严格控制摄入频率。",
+    "cautionTags": "儿童慎选|孕期慎选|加工肉类警示"
+  },
+  {
+    "name": "特丁基对苯二酚",
+    "aliases": "叔丁基对苯二酚|TBHQ|INS 319|E319",
+    "category": "合成抗氧化剂",
+    "riskLevel": "RED",
+    "basePenalty": 14,
+    "gbCode": "CNS 04.007",
+    "summary": "油脂类油炸零食中常见的石油衍生合成抗氧化剂，虽合规限量使用，但高剂量动物实验显示潜在毒性，不建议高频摄入。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "丁基羟基茴香醚",
+    "aliases": "BHA|INS 320|E320",
+    "category": "合成抗氧化剂",
+    "riskLevel": "RED",
+    "basePenalty": 15,
+    "gbCode": "CNS 04.001",
+    "summary": "传统合成油脂抗氧化剂，存在潜在内分泌干扰争议，国际上正逐步被天然维生素E替代。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "二丁基羟基甲苯",
+    "aliases": "BHT|INS 321|E321",
+    "category": "合成抗氧化剂",
+    "riskLevel": "RED",
+    "basePenalty": 15,
+    "gbCode": "CNS 04.002",
+    "summary": "合成抗氧化剂，常用于延长高油膨化食品保质期，长期过量存在潜在肝酶影响。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "甜蜜素",
+    "aliases": "环己基氨基磺酸钠|环己基氨基磺酸钙|INS 952|E952",
+    "category": "人工甜味剂",
+    "riskLevel": "RED",
+    "basePenalty": 16,
+    "gbCode": "CNS 19.002",
+    "summary": "廉价人工合成高倍甜味剂，美日等国已禁用，我国限量允许使用，常见于蜜饯与廉价零食。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "糖精钠",
+    "aliases": "邻苯甲酰磺酰亚胺钠|糖精|INS 954|E954",
+    "category": "人工甜味剂",
+    "riskLevel": "RED",
+    "basePenalty": 16,
+    "gbCode": "CNS 19.001",
+    "summary": "第一代人工合成甜味剂，有金属后苦味，安全争议较大，建议尽量避开。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "阿斯巴甜",
+    "aliases": "天门冬酰苯丙氨酸甲酯|甜味素|INS 951|E951",
+    "category": "人工甜味剂",
+    "riskLevel": "RED",
+    "basePenalty": 12,
+    "gbCode": "CNS 19.004",
+    "summary": "常见无糖饮料人工代糖，WHO 下属 IARC 将其列为 2B 类可能致癌物；含苯丙氨酸，苯丙酮尿症患者严禁食用。",
+    "cautionTags": "儿童慎选|孕期慎选|苯丙酮尿症禁用"
+  },
+  {
+    "name": "安赛蜜",
+    "aliases": "乙酰磺胺酸钾|A-K糖|INS 950|E950",
+    "category": "人工甜味剂",
+    "riskLevel": "RED",
+    "basePenalty": 12,
+    "gbCode": "CNS 19.011",
+    "summary": "常与阿斯巴甜或三氯蔗糖复配使用的人工代糖，过量可能扰乱肠道菌群平衡。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "纽甜",
+    "aliases": "INS 961|E961",
+    "category": "人工甜味剂",
+    "riskLevel": "RED",
+    "basePenalty": 12,
+    "gbCode": "CNS 19.017",
+    "summary": "阿斯巴甜衍生物，甜度极高，常用于廉价调味面制品与饮料，建议儿童少食。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "柠檬黄",
+    "aliases": "柠檬黄铝色淀|INS 102|E102",
+    "category": "人工合成色素",
+    "riskLevel": "RED",
+    "basePenalty": 14,
+    "gbCode": "CNS 08.005",
+    "summary": "偶氮类合成食用色素，欧盟要求含此色素食品标注“可能对儿童活动和注意力产生不利影响”。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "日落黄",
+    "aliases": "日落黄铝色淀|INS 110|E110",
+    "category": "人工合成色素",
+    "riskLevel": "RED",
+    "basePenalty": 14,
+    "gbCode": "CNS 08.006",
+    "summary": "合成橙黄色素，常用于糖果、碳酸饮料和调味零食，对儿童注意力可能存在潜在影响。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "胭脂红",
+    "aliases": "胭脂红铝色淀|INS 124|E124",
+    "category": "人工合成色素",
+    "riskLevel": "RED",
+    "basePenalty": 14,
+    "gbCode": "CNS 08.002",
+    "summary": "偶氮类合成红色素，部分国家限制在儿童零食中使用。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "诱惑红",
+    "aliases": "诱惑红铝色淀|INS 129|E129",
+    "category": "人工合成色素",
+    "riskLevel": "RED",
+    "basePenalty": 14,
+    "gbCode": "CNS 08.012",
+    "summary": "合成红色素，属于南安普顿六色素之一，建议儿童尽量选择无合成色素食品。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "亮蓝",
+    "aliases": "亮蓝铝色淀|INS 133|E133",
+    "category": "人工合成色素",
+    "riskLevel": "RED",
+    "basePenalty": 13,
+    "gbCode": "CNS 08.007",
+    "summary": "人工合成蓝色素，常与柠檬黄复配调出绿色，常见于糖果与饮品。",
+    "cautionTags": "儿童慎选"
+  },
+  {
+    "name": "苋菜红",
+    "aliases": "苋菜红铝色淀|INS 123|E123",
+    "category": "人工合成色素",
+    "riskLevel": "RED",
+    "basePenalty": 15,
+    "gbCode": "CNS 08.001",
+    "summary": "早期人工合成红色素，美国 FDA 已禁止使用，我国仅限少量品类限量使用。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "靛蓝",
+    "aliases": "靛蓝铝色淀|INS 132|E132",
+    "category": "人工合成色素",
+    "riskLevel": "RED",
+    "basePenalty": 13,
+    "gbCode": "CNS 08.008",
+    "summary": "人工合成靛蓝色素，纯装饰用途，无营养价值，儿童建议少食。",
+    "cautionTags": "儿童慎选"
+  },
+  {
+    "name": "焦糖色(亚硫酸铵法)",
+    "aliases": "亚硫酸铵法焦糖色|氨法焦糖色|焦糖色(氨法)|INS 150d|INS 150c|E150d",
+    "category": "着色剂",
+    "riskLevel": "RED",
+    "basePenalty": 13,
+    "gbCode": "CNS 08.109",
+    "summary": "可乐与部分酱油常用的焦糖色，生产工艺中可能伴生副产物 4-甲基咪唑（2B 类可能致癌物），应避免过量饮用。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "硫酸铝钾",
+    "aliases": "钾明矾|明矾|硫酸铝铵|铵明矾|含铝膨松剂",
+    "category": "含铝膨松剂",
+    "riskLevel": "RED",
+    "basePenalty": 20,
+    "gbCode": "CNS 06.004",
+    "summary": "含铝膨松剂，铝元素不易排出体外，长期蓄积可能对神经系统和骨骼发育造成损害。",
+    "cautionTags": "儿童慎选|孕期慎选|铝残留风险"
+  },
+  {
+    "name": "焦亚硫酸钠",
+    "aliases": "二氧化硫|亚硫酸钠|亚硫酸氢钠|低亚硫酸钠|INS 223|E223",
+    "category": "漂白与防腐剂",
+    "riskLevel": "RED",
+    "basePenalty": 14,
+    "gbCode": "CNS 05.004",
+    "summary": "亚硫酸盐类漂白防腐剂，常见于果脯蜜饯与笋干，可能诱发哮喘或过敏人群支气管痉挛。",
+    "cautionTags": "过敏原:亚硫酸盐|儿童慎选|哮喘慎选"
+  },
+  {
+    "name": "反式脂肪酸",
+    "aliases": "反式脂肪",
+    "category": "高风险油脂",
+    "riskLevel": "RED",
+    "basePenalty": 25,
+    "gbCode": "GB 28050",
+    "summary": "世界卫生组织呼吁全球彻底消除的有害脂肪，直接增加冠心病与代谢综合征风险。",
+    "cautionTags": "减脂慎选|健身慎选|儿童慎选|孕期慎选"
+  },
+  {
+    "name": "白砂糖",
+    "aliases": "砂糖|蔗糖|绵白糖|细砂糖|赤砂糖|红糖|冰糖|黑糖|单晶冰糖",
+    "category": "添加糖",
+    "riskLevel": "YELLOW",
+    "basePenalty": 9,
+    "gbCode": "GB/T 317",
+    "summary": "精制游离糖，若排在配料表前三位说明含糖量较高，过量易引起血糖波动、龋齿与体重增加。",
+    "cautionTags": "控糖慎选|减脂慎选|健身慎选"
+  },
+  {
+    "name": "麦芽糖浆",
+    "aliases": "葡萄糖浆|淀粉糖浆|麦芽糖|食用葡萄糖|结晶果糖|海藻糖|低聚异麦芽糖",
+    "category": "添加糖",
+    "riskLevel": "YELLOW",
+    "basePenalty": 8,
+    "gbCode": "GB/T 20883",
+    "summary": "升糖指数（GI）较高的精制糖浆，常用于糖果、糕点、面包与饮料中提升甜味和保湿性。",
+    "cautionTags": "控糖慎选|减脂慎选"
+  },
+  {
+    "name": "麦芽糊精",
+    "aliases": "糊精|抗性糊精",
+    "category": "精制碳水",
+    "riskLevel": "YELLOW",
+    "basePenalty": 7,
+    "gbCode": "GB/T 20884",
+    "summary": "淀粉水解产物，虽不甜但升糖指数极高（高于白砂糖），控糖与减脂人群需注意其在配料中的顺位。",
+    "cautionTags": "控糖慎选|减脂慎选"
+  },
+  {
+    "name": "棕榈油",
+    "aliases": "精炼棕榈油|棕榈仁油|棕榈液油",
+    "category": "高饱和油脂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 8,
+    "gbCode": "GB/T 15680",
+    "summary": "方便面与油炸零食常用廉价植物油，饱和脂肪酸占比高达约 50%，高频大量食用不利于血脂健康。",
+    "cautionTags": "减脂慎选|健身慎选"
+  },
+  {
+    "name": "精炼植物油",
+    "aliases": "起酥植物油|食用精炼植物油|调味植物油",
+    "category": "精炼油脂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 6,
+    "gbCode": "GB 2716",
+    "summary": "未标明具体油种的精炼油，多为棕榈油或大豆油勾兑，油炸类食品中热量密度较高。",
+    "cautionTags": "减脂慎选"
+  },
+  {
+    "name": "三氯蔗糖",
+    "aliases": "蔗糖素|INS 955|E955",
+    "category": "代糖甜味剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 6,
+    "gbCode": "CNS 19.016",
+    "summary": "零热量高倍人工代糖，安全性优于糖精和甜蜜素，但高频摄入仍可能轻微影响肠道菌群。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "山梨酸钾",
+    "aliases": "山梨酸|INS 202|E202",
+    "category": "防腐剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 7,
+    "gbCode": "CNS 17.004",
+    "summary": "目前安全性相对较高的常见防腐剂，可参与人体脂肪酸正常代谢，但仍代表食品加工度较高。",
+    "cautionTags": "孕期慎选"
+  },
+  {
+    "name": "丙酸钙",
+    "aliases": "丙酸钠|INS 282|E282",
+    "category": "防腐剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 6,
+    "gbCode": "CNS 17.006",
+    "summary": "面包糕点中常见的防霉防腐剂，安全性较高，优于脱氢乙酸钠。",
+    "cautionTags": "加工食品提示"
+  },
+  {
+    "name": "双乙酸钠",
+    "aliases": "INS 262(ii)",
+    "category": "防腐剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 7,
+    "gbCode": "CNS 17.013",
+    "summary": "常用于豆干、熟肉制品及辣条中的防霉抑菌剂，合规用量下安全，但提示产品高钠高加工。",
+    "cautionTags": "儿童慎选"
+  },
+  {
+    "name": "谷氨酸钠",
+    "aliases": "味精|L-谷氨酸钠|INS 621|E621",
+    "category": "增味剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 5,
+    "gbCode": "CNS 12.001",
+    "summary": "即普通味精，正常食用安全，但本身含钠，大量添加往往意味着高钠重口味。",
+    "cautionTags": "高钠提示"
+  },
+  {
+    "name": "5'-呈味核苷酸二钠",
+    "aliases": "呈味核苷酸二钠|5'-肌苷酸二钠|5'-鸟苷酸二钠|I+G|INS 635",
+    "category": "增味剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 6,
+    "gbCode": "CNS 12.004",
+    "summary": "与味精协同产生强倍增鲜味的复合增味剂，痛风或高尿酸人群需控制嘌呤代谢来源。",
+    "cautionTags": "高尿酸慎选|加工食品提示"
+  },
+  {
+    "name": "食用盐",
+    "aliases": "精制盐|食盐|氯化钠|海盐|湖盐",
+    "category": "基础调味",
+    "riskLevel": "YELLOW",
+    "basePenalty": 4,
+    "gbCode": "GB 2721",
+    "summary": "人体必需调味品，但若位于零食配料前部需警惕每日钠摄入超标（成人建议每日 < 5g 盐）。",
+    "cautionTags": "高钠提示|健身慎选"
+  },
+  {
+    "name": "磷酸",
+    "aliases": "正磷酸|INS 338|E338",
+    "category": "酸度调节剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 8,
+    "gbCode": "CNS 01.106",
+    "summary": "可乐类碳酸饮料特有的酸味来源，长期大量摄入过多磷可能影响钙吸收及牙釉质健康。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "三聚磷酸钠",
+    "aliases": "六偏磷酸钠|焦磷酸钠|磷酸二氢钠|磷酸氢二钠|复合磷酸盐|磷酸三钠",
+    "category": "水分保持剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 7,
+    "gbCode": "CNS 15.003",
+    "summary": "常用于肉制品和速冻食品中锁水增嫩，过量磷摄入会增加肾脏负担并干扰钙磷平衡。",
+    "cautionTags": "儿童慎选"
+  },
+  {
+    "name": "焦糖色",
+    "aliases": "焦糖色(普通法)|焦糖色素|INS 150a",
+    "category": "着色剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 6,
+    "gbCode": "CNS 08.108",
+    "summary": "常见褐色食用着色剂，普通法安全性较高，若未注明工艺则存在亚硫酸铵法风险，建议适量。",
+    "cautionTags": "加工食品提示"
+  },
+  {
+    "name": "食用香精",
+    "aliases": "食品用香精|食用香料|食品用香料|天然等同香料|热反应肉味香精",
+    "category": "香精香料",
+    "riskLevel": "YELLOW",
+    "basePenalty": 6,
+    "gbCode": "GB 30616",
+    "summary": "用于模拟水果、奶香或肉香风味，本身用量极微且合规安全，但常意味着真实天然原料占比偏低。",
+    "cautionTags": "儿童慎选"
+  },
+  {
+    "name": "咖啡因",
+    "aliases": "无水咖啡因|天然咖啡因",
+    "category": "提神成分",
+    "riskLevel": "YELLOW",
+    "basePenalty": 7,
+    "gbCode": "GB 2760",
+    "summary": "常见于可乐、功能饮料与茶咖饮品，成人适量可提神，但儿童、孕妇及失眠人群应严格限制。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "牛磺酸",
+    "aliases": "2-氨基乙磺酸",
+    "category": "营养强化剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 4,
+    "gbCode": "GB 14880",
+    "summary": "功能饮料中的常见氨基酸成分，成人适量安全，不建议儿童饮用含牛磺酸功能饮料。",
+    "cautionTags": "儿童慎选"
+  },
+  {
+    "name": "卡拉胶",
+    "aliases": "鹿角菜胶|INS 407|E407",
+    "category": "增稠剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 5,
+    "gbCode": "CNS 20.007",
+    "summary": "提取自红藻的常见增稠稳定剂，常用于布丁、果冻和调味乳，少数肠胃敏感人群可能出现腹胀。",
+    "cautionTags": "肠胃敏感提示"
+  },
+  {
+    "name": "黄原胶",
+    "aliases": "汉生胶|INS 415|E415",
+    "category": "增稠剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 3,
+    "gbCode": "CNS 20.009",
+    "summary": "生物发酵制成的食品增稠剂，安全性高、不被人体吸收，属于温和的食品工艺助剂。",
+    "cautionTags": ""
+  },
+  {
+    "name": "瓜尔胶",
+    "aliases": "瓜尔豆胶|刺槐豆胶|结冷胶|果胶|魔芋粉",
+    "category": "增稠剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 3,
+    "gbCode": "CNS 20.025",
+    "summary": "植物来源增稠稳定剂，整体安全性良好，用于改善饮品与酸奶口感。",
+    "cautionTags": ""
+  },
+  {
+    "name": "羧甲基纤维素钠",
+    "aliases": "CMC|纤维素胶|微晶纤维素|INS 466",
+    "category": "增稠稳定剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 5,
+    "gbCode": "CNS 20.003",
+    "summary": "常用于乳饮料、冰淇淋与速食面中防止分层，合法限量安全，但提示深加工属性。",
+    "cautionTags": "加工食品提示"
+  },
+  {
+    "name": "单，双甘油脂肪酸酯",
+    "aliases": "单双甘油脂肪酸酯|单硬脂酸甘油酯|蔗糖脂肪酸酯|硬脂酰乳酸钠|聚甘油脂肪酸酯|双乙酰酒石酸单双甘油酯|聚山梨酯80|吐温80",
+    "category": "乳化剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 5,
+    "gbCode": "CNS 10.006",
+    "summary": "让水油混合均匀、延缓面包老化的常见乳化剂，合规用量安全，常见于烘焙与饮料。",
+    "cautionTags": "加工食品提示"
+  },
+  {
+    "name": "羟丙基二淀粉磷酸酯",
+    "aliases": "醋酸酯淀粉|乙酰化双淀粉己二酸酯|辛烯基琥珀酸淀粉钠|变性淀粉|食用玉米淀粉|木薯淀粉",
+    "category": "增稠与变性淀粉",
+    "riskLevel": "YELLOW",
+    "basePenalty": 4,
+    "gbCode": "CNS 20.015",
+    "summary": "常用于酸奶、酱料和肉肠中增稠保水，安全性良好，但过量添加可能稀释真实肉/奶含量。",
+    "cautionTags": "控糖慎选"
+  },
+  {
+    "name": "碳酸氢钠",
+    "aliases": "小苏打|碳酸钠|食用碱|碳酸氢铵|焦磷酸二氢二钠|膨松剂",
+    "category": "膨松与酸度调节",
+    "riskLevel": "YELLOW",
+    "basePenalty": 3,
+    "gbCode": "CNS 06.001",
+    "summary": "无铝膨松剂与酸度调节剂，安全无害，仅需注意额外钠含量。",
+    "cautionTags": ""
+  },
+  {
+    "name": "柠檬酸",
+    "aliases": "柠檬酸钠|DL-苹果酸|苹果酸|乳酸|冰乙酸|富马酸|酒石酸|D-异抗坏血酸钠",
+    "category": "酸度调节剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 3,
+    "gbCode": "CNS 01.101",
+    "summary": "非常普遍且安全的食品有机酸/抗氧化助剂，用于调节酸甜口感与护色。",
+    "cautionTags": ""
+  },
+  {
+    "name": "山梨糖醇",
+    "aliases": "山梨糖醇液|麦芽糖醇|麦芽糖醇液|木糖醇|异麦芽酮糖醇|聚葡萄糖",
+    "category": "糖醇代糖",
+    "riskLevel": "YELLOW",
+    "basePenalty": 4,
+    "gbCode": "CNS 19.006",
+    "summary": "低热量糖醇，不升糖或升糖很慢，但一次摄入过多容易引起肠鸣、腹胀或轻度腹泻。",
+    "cautionTags": "肠胃敏感提示"
+  },
+  {
+    "name": "甘油",
+    "aliases": "丙三醇|INS 422",
+    "category": "水分保持剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 4,
+    "gbCode": "CNS 15.011",
+    "summary": "常用于肉脯、糕点、辣条中保持柔软湿润口感，食品级使用安全。",
+    "cautionTags": ""
+  },
+  {
+    "name": "二氧化硅",
+    "aliases": "抗结剂|碳酸镁|INS 551",
+    "category": "抗结剂",
+    "riskLevel": "YELLOW",
+    "basePenalty": 3,
+    "gbCode": "CNS 02.004",
+    "summary": "防止粉状调味料或冲饮结块的食品抗结剂，不被人体吸收，直接排出体外。",
+    "cautionTags": ""
+  },
+  {
+    "name": "二氧化钛",
+    "aliases": "钛白粉|INS 171|E171",
+    "category": "着色剂",
+    "riskLevel": "RED",
+    "basePenalty": 16,
+    "gbCode": "CNS 08.011",
+    "summary": "白色增白着色剂，欧盟已于 2022 年禁止作为食品添加剂使用（存在纳米颗粒基因毒性担忧），常见于糖果涂层与口香糖。",
+    "cautionTags": "儿童慎选|孕期慎选"
+  },
+  {
+    "name": "辣椒红",
+    "aliases": "红曲红|β-胡萝卜素|姜黄|叶绿素铜钠盐|栀子黄|甜菜红|番茄红",
+    "category": "天然色素",
+    "riskLevel": "GREEN",
+    "basePenalty": 1,
+    "gbCode": "GB 2760",
+    "summary": "源自天然植物或发酵提取的着色剂，安全性远高于人工合成偶氮色素。",
+    "cautionTags": ""
+  },
+  {
+    "name": "赤藓糖醇",
+    "aliases": "INS 968|E968",
+    "category": "天然糖醇代糖",
+    "riskLevel": "GREEN",
+    "basePenalty": 2,
+    "gbCode": "CNS 19.018",
+    "summary": "0 能量、几乎不参与血糖代谢、耐受性极佳的天然发酵糖醇，是目前无糖饮品中较温和的代糖选择。",
+    "cautionTags": ""
+  },
+  {
+    "name": "甜菊糖苷",
+    "aliases": "甜叶菊提取物|罗汉果甜苷|莱鲍迪苷A",
+    "category": "天然植物代糖",
+    "riskLevel": "GREEN",
+    "basePenalty": 1,
+    "gbCode": "CNS 19.008",
+    "summary": "提取自甜叶菊或罗汉果的天然零卡甜味成分，安全性高，适合控糖减脂人群。",
+    "cautionTags": ""
+  },
+  {
+    "name": "水",
+    "aliases": "饮用水|纯净水|天然水|天然矿泉水|矿泉水|碳酸水|苏打水|二氧化碳",
+    "category": "天然基础原料",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB 5749",
+    "summary": "最清洁的基础配料，零热量无负担。",
+    "cautionTags": ""
+  },
+  {
+    "name": "生牛乳",
+    "aliases": "纯牛奶|巴氏杀菌乳|鲜牛奶|牛乳|牛奶|全脂乳粉|脱脂乳粉|浓缩牛奶蛋白|稀奶油|乳清蛋白粉|乳清粉|无水奶油|干酪|芝士",
+    "category": "优质乳制品",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB 19301",
+    "summary": "优质蛋白质与钙来源，配料表越纯粹越好；注意乳糖不耐受或牛奶蛋白过敏人群需避开。",
+    "cautionTags": "过敏原:牛奶"
+  },
+  {
+    "name": "小麦粉",
+    "aliases": "高筋小麦粉|低筋小麦粉|全麦粉|全小麦粉|小麦|大麦|黑麦|麦芽|麦芽提取物|小麦淀粉|谷朊粉",
+    "category": "谷物主食",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB/T 1355",
+    "summary": "常见谷物碳水基底，全麦粉膳食纤维更丰富；麸质过敏或乳糜泻人群需注意避开。",
+    "cautionTags": "过敏原:麸质"
+  },
+  {
+    "name": "燕麦",
+    "aliases": "燕麦片|全谷物燕麦|大米|糙米|黑米|糯米|玉米|玉米糁|小米|藜麦|荞麦|马铃薯|马铃薯雪花粉|紫薯|红薯",
+    "category": "天然谷薯",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB 2715",
+    "summary": "天然谷物或薯类原料，提供基础碳水化合物与膳食纤维。",
+    "cautionTags": ""
+  },
+  {
+    "name": "大豆",
+    "aliases": "非转基因大豆|黄豆|黑豆|大豆蛋白|大豆分离蛋白|大豆组织蛋白|大豆磷脂|磷脂|酱油|酿造酱油|豆豉|豆腐",
+    "category": "豆类蛋白",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB 1352",
+    "summary": "优质植物蛋白与天然乳化来源；大豆过敏人群需注意预警。",
+    "cautionTags": "过敏原:大豆"
+  },
+  {
+    "name": "花生",
+    "aliases": "花生仁|花生酱|花生油",
+    "category": "坚果籽类",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB 19300",
+    "summary": "富含不饱和脂肪酸与植物蛋白，但属于强致敏食物，花生过敏人群务必警惕。",
+    "cautionTags": "过敏原:花生"
+  },
+  {
+    "name": "核桃仁",
+    "aliases": "巴旦木|扁桃仁|杏仁|腰果|榛子|开心果|碧根果|夏威夷果|松子|坚果|腰果仁",
+    "category": "树坚果",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB 19300",
+    "summary": "优质不饱和脂肪酸与微量元素来源；坚果过敏人群需严格回避。",
+    "cautionTags": "过敏原:坚果"
+  },
+  {
+    "name": "芝麻",
+    "aliases": "白芝麻|黑芝麻|芝麻油|香油|芝麻酱",
+    "category": "天然籽类",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB/T 11761",
+    "summary": "天然香浓的油料种子，富含钙与维生素E；芝麻过敏者需留意。",
+    "cautionTags": "过敏原:芝麻"
+  },
+  {
+    "name": "鸡蛋",
+    "aliases": "鲜鸡蛋|全蛋液|蛋黄液|蛋白液|蛋清|蛋黄粉|全蛋粉",
+    "category": "优质蛋白",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB 2749",
+    "summary": "全营养优质动物蛋白来源；鸡蛋过敏人群需注意排查。",
+    "cautionTags": "过敏原:鸡蛋"
+  },
+  {
+    "name": "鸡肉",
+    "aliases": "鸡胸肉|牛肉|猪肉|鸭肉|羊肉|排骨|火腿肉",
+    "category": "动物肉类",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB 2707",
+    "summary": "天然优质蛋白质来源，优先选择配料表排名靠前的真实肉类原料。",
+    "cautionTags": ""
+  },
+  {
+    "name": "鱼肉",
+    "aliases": "鱼糜|鳕鱼|金枪鱼|三文鱼|虾仁|虾|蟹|鱿鱼|蚝油|牡蛎|海鲜|鱼露|海虾",
+    "category": "水产海鲜",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB 2733",
+    "summary": "优质低脂高蛋白水产原料，富含 Omega-3；海鲜/甲壳类过敏人群务必注意。",
+    "cautionTags": "过敏原:海鲜"
+  },
+  {
+    "name": "茶叶",
+    "aliases": "绿茶|红茶|乌龙茶|普洱茶|茉莉花茶|白茶|黑茶|抹茶粉|茶粉|速溶茶粉|茉莉绿茶|大红袍|铁观音|仙草|鸡蛋花|布渣叶|菊花|金银花|夏枯草|甘草",
+    "category": "天然草本茶饮",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB/T 21733",
+    "summary": "天然原叶茶或草本植物原料，富含茶多酚与抗氧化物质，无糖原叶茶饮是极佳的健康饮品。",
+    "cautionTags": ""
+  },
+  {
+    "name": "浓缩果汁",
+    "aliases": "浓缩苹果汁|浓缩橙汁|浓缩柠檬汁|柠檬汁|白桃汁|葡萄汁|椰子水|椰浆|草莓|蓝莓|芒果|苹果|红枣|枸杞|桂圆",
+    "category": "天然果蔬",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB/T 31121",
+    "summary": "源自真实水果，保留部分果香与风味；浓缩果汁含天然果糖，控糖人群适量饮用。",
+    "cautionTags": ""
+  },
+  {
+    "name": "可可粉",
+    "aliases": "可可脂|可可液块|天然可可粉|黑巧克力",
+    "category": "天然可可",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB/T 20706",
+    "summary": "纯天然可可原料富含可可多酚，健康度远胜代可可脂。",
+    "cautionTags": ""
+  },
+  {
+    "name": "维生素C",
+    "aliases": "抗坏血酸|L-抗坏血酸|抗坏血酸钠|维生素E|生育酚|浓缩生育酚|维生素B6|维生素B12|烟酰胺|泛酸钙|维生素D|碳酸钙|乳酸钙",
+    "category": "营养与天然抗氧化",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB 14880",
+    "summary": "安全温和的维生素类营养强化剂或天然抗氧化剂，常用于茶饮与油脂保鲜。",
+    "cautionTags": ""
+  },
+  {
+    "name": "益生菌",
+    "aliases": "嗜热链球菌|保加利亚乳杆菌|德氏乳杆菌保加利亚亚种|嗜酸乳杆菌|动物双歧杆菌|乳双歧杆菌|干酪乳杆菌|副干酪乳杆菌|植物乳杆菌",
+    "category": "发酵菌种",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB 19302",
+    "summary": "酸奶与发酵乳中的有益活性菌种，有助于维持肠道菌群健康。",
+    "cautionTags": ""
+  },
+  {
+    "name": "菜籽油",
+    "aliases": "非转基因菜籽油|葵花籽油|玉米油|橄榄油|亚麻籽油|食用植物油|大豆油|米糠油",
+    "category": "植物油脂",
+    "riskLevel": "GREEN",
+    "basePenalty": 1,
+    "gbCode": "GB 2716",
+    "summary": "以不饱和脂肪酸为主的天然植物油，相对棕榈油和氢化植物油更健康。",
+    "cautionTags": ""
+  },
+  {
+    "name": "天然香辛料",
+    "aliases": "香辛料|辣椒|红辣椒|辣椒粉|花椒|八角|桂皮|孜然|胡椒|黑胡椒|白胡椒|大蒜|蒜粉|生姜|葱|洋葱|番茄酱|酿造食醋|陈醋|米醋|料酒",
+    "category": "天然香辛调味",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB/T 15691",
+    "summary": "天然植物香辛料与传统发酵调味，赋予食物地道风味且无人工合成负担。",
+    "cautionTags": ""
+  },
+  {
+    "name": "酵母抽提物",
+    "aliases": "酵母提取物|食用酵母|干酵母|面包酵母",
+    "category": "天然鲜味与发酵",
+    "riskLevel": "GREEN",
+    "basePenalty": 1,
+    "gbCode": "GB/T 20886",
+    "summary": "从食用酵母中提取的天然鲜味食品配料，属于食品配料而非化学添加剂，常用于清洁标签减盐提鲜。",
+    "cautionTags": ""
+  },
+  {
+    "name": "乳酸链球菌素",
+    "aliases": "纳他霉素|溶菌酶|INS 234",
+    "category": "生物防腐剂",
+    "riskLevel": "GREEN",
+    "basePenalty": 2,
+    "gbCode": "CNS 17.019",
+    "summary": "天然生物源多肽防腐剂，可在人体消化道内被蛋白酶分解为氨基酸，安全性远高于化学防腐剂。",
+    "cautionTags": ""
+  },
+  {
+    "name": "蜂蜜",
+    "aliases": "天然蜂蜜|洋槐蜜|枣花蜜",
+    "category": "天然甜味原料",
+    "riskLevel": "YELLOW",
+    "basePenalty": 5,
+    "gbCode": "GB 14963",
+    "summary": "天然甜味食材，但本质仍为高果糖游离糖，控糖减脂人群需控制用量，1 岁以下婴儿禁食。",
+    "cautionTags": "控糖慎选|减脂慎选"
+  },
+  {
+    "name": "海带",
+    "aliases": "紫菜|海苔|银耳|木耳|香菇|杏鲍菇|竹笋|魔芋|莲藕|脱水蔬菜|胡萝卜|高丽菜",
+    "category": "天然蔬藻菌类",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB 2762",
+    "summary": "低热量、富含膳食纤维与矿物质的天然植物食材。",
+    "cautionTags": ""
+  },
+  {
+    "name": "浓缩乳清蛋白",
+    "aliases": "分离乳清蛋白|酪蛋白酸钠|牛奶蛋白",
+    "category": "乳源蛋白",
+    "riskLevel": "GREEN",
+    "basePenalty": 0,
+    "gbCode": "GB 11674",
+    "summary": "高纯度乳源蛋白质成分，适合健身人群补充蛋白；牛奶蛋白过敏者需注意。",
+    "cautionTags": "过敏原:牛奶"
+  },
+  {
+    "name": "酒精",
+    "aliases": "食用酒精|乙醇|伏特加|朗姆酒|白兰地|黄酒",
+    "category": "酒精成分",
+    "riskLevel": "RED",
+    "basePenalty": 16,
+    "gbCode": "GB 2757",
+    "summary": "含乙醇成分，孕妇、儿童、驾车及酒精过敏人群应绝对避免。",
+    "cautionTags": "儿童慎选|孕期慎选|含酒精警示"
+  }
+]

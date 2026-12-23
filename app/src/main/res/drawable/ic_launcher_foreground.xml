@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Scanner frame corners -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M28,42 L28,32 C28,29.8 29.8,28 32,28 L42,28" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M66,28 L76,28 C78.2,28 80,29.8 80,32 L80,42" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M28,66 L28,76 C28,78.2 29.8,80 32,80 L42,80" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M66,80 L76,80 C78.2,80 80,78.2 80,76 L80,66" />
+    <!-- Organic pure leaf -->
+    <path
+        android:fillColor="#A7F3D0"
+        android:pathData="M54,36 C65,36 70,45 68,56 C66,65 57,71 46,69 C41,62 43,43 54,36 Z" />
+    <path
+        android:strokeColor="#0F766E"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:pathData="M45,70 C50,61 56,52 62,45" />
+    <!-- Laser scan line -->
+    <path
+        android:strokeColor="#FEF08A"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M30,54 L78,54" />
+</vector>
