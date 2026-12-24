@@ -158,5 +158,25 @@ fun riskGradeColors(gradeName: String): Pair<Color, Color> {
     }
 }
 
+/**
+ * 与趋势图完全统一的分数色系（>=80 绿、55..79 黄、<55 红）
+ */
+@Composable
+fun scoreTierColors(score: Int): Pair<Color, Color> {
+    val ext = PureScanThemeTokens.colors
+    return when {
+        score >= 80 -> ext.riskGreen to ext.riskGreenContainer
+        score >= 55 -> ext.riskYellow to ext.riskYellowContainer
+        else -> ext.riskRed to ext.riskRedContainer
+    }
+}
+
+fun shortGradeLabel(gradeName: String, score: Int): String = when {
+    gradeName == RiskGrade.HIGH_RISK.name || score < 55 -> "避坑"
+    score >= 80 && gradeName == RiskGrade.SAFE.name -> "优秀"
+    score >= 80 -> "优选"
+    else -> "适量"
+}
+
 fun riskGradeLabel(gradeName: String): String =
     runCatching { RiskGrade.valueOf(gradeName).label }.getOrDefault("待评估")

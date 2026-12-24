@@ -1,6 +1,7 @@
 package com.purescan.app.di
 
 import android.content.Context
+import com.purescan.app.data.auth.SecureKeyStorage
 import com.purescan.app.data.auth.SessionManager
 import com.purescan.app.data.local.PureScanDatabase
 import com.purescan.app.data.local.SeedDataLoader
@@ -71,11 +72,16 @@ class AppContainer(context: Context) {
         SessionManager(context.applicationContext)
     }
 
+    val secureKeyStorage: SecureKeyStorage by lazy {
+        SecureKeyStorage(context.applicationContext)
+    }
+
     val repository: PureScanRepository by lazy {
         PureScanRepository(
             database = database,
             seedDataLoader = seedDataLoader,
             sessionManager = sessionManager,
+            secureKeyStorage = secureKeyStorage,
             openFoodFactsApi = openFoodFactsApi,
             aiNutritionistClient = aiNutritionistClient,
             scoreEngine = scoreEngine,

@@ -1,6 +1,8 @@
 package com.purescan.app.data.repository
 
+import com.purescan.app.data.auth.LoginRateLimiter
 import com.purescan.app.data.auth.PasswordHasher
+import com.purescan.app.data.auth.SecureKeyStorage
 import com.purescan.app.data.auth.SessionManager
 import com.purescan.app.data.auth.SessionState
 import com.purescan.app.data.local.PureScanDatabase
@@ -15,8 +17,10 @@ import com.purescan.app.data.remote.OpenFoodFactsApi
 import com.purescan.app.domain.model.IngredientAnalysisResult
 import com.purescan.app.domain.scoring.HealthScoreEngine
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -27,14 +31,17 @@ sealed interface BarcodeLookupResult {
     data class NotFound(val barcode: String, val reason: String) : BarcodeLookupResult
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PureScanRepository(
     private val database: PureScanDatabase,
     private val seedDataLoader: SeedDataLoader,
     private val sessionManager: SessionManager,
+    private val secureKeyStorage: SecureKeyStorage,
     private val openFoodFactsApi: OpenFoodFactsApi,
     private val aiNutritionistClient: AiNutritionistClient,
     private val scoreEngine: HealthScoreEngine,
-    private val json: Json
+    private val json: Json,
+    private val loginRateLimiter: LoginRateLimiter = LoginRateLimiter()
 ) {
     private val ingredientDao = database.ingredientDao()
     private val productCacheDao = database.productCacheDao()
@@ -44,34 +51,58 @@ class PureScanRepository(
 
     val sessionState: StateFlow<SessionState> = sessionManager.sessionState
 
+    private fun currentOwnerId(): Long = when (val s = sessionState.value) {
+        is SessionState.Authenticated -> s.userId
+        else -> 0L
+    }
+
     suspend fun ensureInitialized() {
         seedDataLoader.ensureSeeded()
     }
 
-    fun observeAllRecords(): Flow<List<ScanRecordEntity>> = scanRecordDao.observeAll()
-
-    fun observeRecentRecords(limit: Int = 8): Flow<List<ScanRecordEntity>> = scanRecordDao.observeRecent(limit)
-
-    fun observeRecordsSince(sinceMillis: Long): Flow<List<ScanRecordEntity>> = scanRecordDao.observeSince(sinceMillis)
+    /**
+     * 按当前登录账号（或游客 ownerId=0）严格隔离扫描记录
+     */
+    fun observeAllRecords(): Flow<List<ScanRecordEntity>> =
+        sessionState.flatMapLatest { state ->
+            val ownerId = (state as? SessionState.Authenticated)?.userId ?: 0L
+            scanRecordDao.observeAllByOwner(ownerId)
+        }
 
     fun observeRecordById(id: Long): Flow<ScanRecordEntity?> = scanRecordDao.observeById(id)
 
+    /**
+     * 按当前登录账号（或游客 ownerId=0）严格隔离健康档案，并从 Android Keystore 解密 AI API Key
+     */
     fun observeUserProfile(): Flow<UserProfileEntity> =
-        userProfileDao.observeProfile().map { it ?: UserProfileEntity() }
+        sessionState.flatMapLatest { state ->
+            val ownerId = (state as? SessionState.Authenticated)?.userId ?: 0L
+            userProfileDao.observeProfile(ownerId).map { entity ->
+                val base = entity ?: UserProfileEntity(ownerId = ownerId)
+                base.copy(aiApiKey = secureKeyStorage.getApiKey(ownerId))
+            }
+        }
 
     fun searchIngredients(query: String, riskLevel: String): Flow<List<IngredientEntity>> =
         ingredientDao.search(query.trim(), riskLevel)
 
     fun observePresetProducts(): Flow<List<ProductCacheEntity>> = productCacheDao.observeAll()
 
-    suspend fun searchProducts(query: String): List<ProductCacheEntity> =
-        withContext(Dispatchers.IO) { productCacheDao.search(query.trim()) }
-
-    suspend fun getAllRecordsSnapshot(): List<ScanRecordEntity> =
-        withContext(Dispatchers.IO) { scanRecordDao.getAllSnapshot() }
+    suspend fun getAllRecordsSnapshot(): List<ScanRecordEntity> = withContext(Dispatchers.IO) {
+        scanRecordDao.getAllSnapshotByOwner(currentOwnerId())
+    }
 
     suspend fun saveUserProfile(profile: UserProfileEntity) = withContext(Dispatchers.IO) {
-        userProfileDao.upsert(profile.copy(id = 1, updatedAt = System.currentTimeMillis()))
+        val ownerId = currentOwnerId()
+        secureKeyStorage.saveApiKey(ownerId, profile.aiApiKey)
+        // SQLite 中不存明文 API Key
+        userProfileDao.upsert(
+            profile.copy(
+                ownerId = ownerId,
+                aiApiKey = "",
+                updatedAt = System.currentTimeMillis()
+            )
+        )
     }
 
     suspend fun toggleFavorite(recordId: Long, isFavorite: Boolean) = withContext(Dispatchers.IO) {
@@ -98,13 +129,11 @@ class PureScanRepository(
             return@withContext BarcodeLookupResult.NotFound(barcode, "条形码为空")
         }
 
-        // Level 1: 本地 Room 缓存 / 预置库
         val localHit = productCacheDao.getByBarcode(barcode)
         if (localHit != null && localHit.rawIngredients.isNotBlank()) {
             return@withContext BarcodeLookupResult.Found(localHit, fromRemote = false)
         }
 
-        // Level 2: OpenFoodFacts 远端查询
         val remoteResponse = runCatching {
             openFoodFactsApi.getProductByBarcode(barcode)
         }.getOrNull()
@@ -127,7 +156,6 @@ class PureScanRepository(
             return@withContext BarcodeLookupResult.Found(cached, fromRemote = true)
         }
 
-        // Level 3: 引导切换 OCR 拍配料表
         val reason = if (remoteResponse == null) {
             "本地库未收录且当前网络不可达，请直接切换「拍配料表」离线识别"
         } else {
@@ -136,25 +164,44 @@ class PureScanRepository(
         BarcodeLookupResult.NotFound(barcode, reason)
     }
 
+    /**
+     * 分析配料并入库（按当前账号隔离；同一条码 30 分钟内重复扫描原地刷新，避免产生重复垃圾记录）
+     */
     suspend fun analyzeAndSave(
         productName: String,
         brand: String = "",
         barcode: String? = null,
         scanMode: String,
         rawIngredients: String,
+        nutritionJson: String = "",
         photoPath: String = ""
     ): Long = withContext(Dispatchers.IO) {
         ensureInitialized()
+        val ownerId = currentOwnerId()
         val knowledgeBase = ingredientDao.getAll()
-        val profile = userProfileDao.getProfile() ?: UserProfileEntity()
+        val profile = (userProfileDao.getProfile(ownerId) ?: UserProfileEntity(ownerId = ownerId))
+            .copy(aiApiKey = secureKeyStorage.getApiKey(ownerId))
         val result = scoreEngine.analyze(rawIngredients, knowledgeBase, profile)
 
+        val cleanBarcode = barcode?.trim()?.takeIf { it.isNotEmpty() }
+        val resolvedNutrition = nutritionJson.ifBlank {
+            cleanBarcode?.let { productCacheDao.getByBarcode(it)?.nutritionJson }.orEmpty()
+        }
+
+        val now = System.currentTimeMillis()
+        val existingRecent = cleanBarcode?.let {
+            scanRecordDao.findRecentByBarcode(ownerId, it, now - DEDUP_WINDOW_MS)
+        }
+
         val record = ScanRecordEntity(
-            barcode = barcode?.takeIf { it.isNotBlank() },
+            id = existingRecent?.id ?: 0L,
+            ownerId = ownerId,
+            barcode = cleanBarcode,
             productName = productName.trim().ifEmpty { "配料拍照分析" },
             brand = brand.trim(),
             scanMode = scanMode,
             rawIngredients = rawIngredients.trim(),
+            nutritionJson = resolvedNutrition,
             analysisJson = json.encodeToString(result),
             healthScore = result.healthScore,
             riskGrade = result.riskGrade.name,
@@ -162,21 +209,22 @@ class PureScanRepository(
             yellowCount = result.yellowCount,
             greenCount = result.greenCount,
             triggeredAlerts = result.triggeredAlerts.joinToString("|"),
-            aiSummary = "",
-            photoPath = photoPath,
-            scannedAt = System.currentTimeMillis()
+            aiSummary = existingRecent?.aiSummary.orEmpty(),
+            photoPath = photoPath.ifBlank { existingRecent?.photoPath.orEmpty() },
+            isFavorite = existingRecent?.isFavorite ?: false,
+            scannedAt = now
         )
 
-        // 若是用户通过 OCR 补录了某条码商品，同步写回本地条码库，下次扫同一个码即可秒出
-        if (!barcode.isNullOrBlank() && scanMode == "OCR") {
+        if (!cleanBarcode.isNullOrBlank() && scanMode == "OCR") {
             productCacheDao.upsert(
                 ProductCacheEntity(
-                    barcode = barcode.trim(),
+                    barcode = cleanBarcode,
                     name = record.productName,
                     brand = record.brand,
                     rawIngredients = record.rawIngredients,
+                    nutritionJson = resolvedNutrition,
                     source = "USER_OCR",
-                    updatedAt = System.currentTimeMillis()
+                    updatedAt = now
                 )
             )
         }
@@ -191,8 +239,10 @@ class PureScanRepository(
     }
 
     suspend fun streamAiCommentary(record: ScanRecordEntity): Flow<String> {
+        val ownerId = currentOwnerId()
         val profile = withContext(Dispatchers.IO) {
-            userProfileDao.getProfile() ?: UserProfileEntity()
+            (userProfileDao.getProfile(ownerId) ?: UserProfileEntity(ownerId = ownerId))
+                .copy(aiApiKey = secureKeyStorage.getApiKey(ownerId))
         }
         val analysis = decodeAnalysis(record) ?: withContext(Dispatchers.IO) {
             scoreEngine.analyze(record.rawIngredients, ingredientDao.getAll(), profile)
@@ -223,11 +273,28 @@ class PureScanRepository(
             return@withContext Result.failure(IllegalArgumentException("请输入密码"))
         }
 
-        val account = userAccountDao.findByUsername(username)
-            ?: return@withContext Result.failure(IllegalArgumentException("该账号不存在，请先注册或检查用户名"))
+        val lockSeconds = loginRateLimiter.remainingLockSeconds(username)
+        if (lockSeconds > 0) {
+            return@withContext Result.failure(IllegalStateException("连续输错次数过多，请 $lockSeconds 秒后再试"))
+        }
 
-        if (!PasswordHasher.verify(rawPassword, account.passwordSalt, account.passwordHash)) {
-            return@withContext Result.failure(IllegalArgumentException("密码错误，请重新输入"))
+        val account = userAccountDao.findByUsername(username)
+        if (account == null || !PasswordHasher.verify(rawPassword, account.passwordSalt, account.passwordHash)) {
+            val newlyLocked = loginRateLimiter.recordFailure(username)
+            val msg = if (newlyLocked > 0) {
+                "连续输错 5 次，账号已保护锁定 $newlyLocked 秒"
+            } else {
+                "用户名或密码不正确，请检查后重试"
+            }
+            return@withContext Result.failure(IllegalArgumentException(msg))
+        }
+
+        loginRateLimiter.recordSuccess(username)
+        // 旧版单次 SHA-256 密码无感升级至 PBKDF2
+        if (PasswordHasher.needsUpgrade(account.passwordHash)) {
+            val newSalt = PasswordHasher.generateSalt()
+            val newHash = PasswordHasher.hashPassword(rawPassword, newSalt)
+            userAccountDao.updatePassword(account.id, newSalt, newHash)
         }
 
         val now = System.currentTimeMillis()
@@ -271,6 +338,7 @@ class PureScanRepository(
             lastLoginAt = now
         )
         val newId = userAccountDao.insert(newAccount)
+        userProfileDao.upsert(UserProfileEntity(ownerId = newId))
         sessionManager.saveUserSession(newId, username, nickname)
         Result.success(newAccount.copy(id = newId))
     }
@@ -321,5 +389,9 @@ class PureScanRepository(
 
     fun logout() {
         sessionManager.logout()
+    }
+
+    companion object {
+        private const val DEDUP_WINDOW_MS = 30L * 60L * 1000L // 30 分钟内同条码扫码自动合并更新
     }
 }

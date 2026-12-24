@@ -8,14 +8,16 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "scan_records",
     indices = [
-        Index(value = ["scanned_at"]),
-        Index(value = ["barcode"]),
+        Index(value = ["owner_id", "scanned_at"]),
+        Index(value = ["owner_id", "barcode"]),
         Index(value = ["risk_grade"])
     ]
 )
 data class ScanRecordEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
+    @ColumnInfo(name = "owner_id", defaultValue = "0")
+    val ownerId: Long = 0L, // 0 = 游客, >0 = 登录用户 ID
     val barcode: String? = null,
     @ColumnInfo(name = "product_name")
     val productName: String,
@@ -24,6 +26,8 @@ data class ScanRecordEntity(
     val scanMode: String, // BARCODE, OCR, MANUAL
     @ColumnInfo(name = "raw_ingredients")
     val rawIngredients: String,
+    @ColumnInfo(name = "nutrition_json", defaultValue = "")
+    val nutritionJson: String = "",
     @ColumnInfo(name = "analysis_json")
     val analysisJson: String,
     @ColumnInfo(name = "health_score")

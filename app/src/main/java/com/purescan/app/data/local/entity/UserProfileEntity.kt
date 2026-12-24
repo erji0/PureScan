@@ -7,7 +7,8 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "user_profile")
 data class UserProfileEntity(
     @PrimaryKey
-    val id: Int = 1,
+    @ColumnInfo(name = "owner_id")
+    val ownerId: Long = 0L, // 0 = 游客, >0 = 登录用户 ID
     @ColumnInfo(name = "diet_goal")
     val dietGoal: String = DietGoal.NORMAL.name,
     val allergens: String = "",
@@ -16,7 +17,7 @@ data class UserProfileEntity(
     @ColumnInfo(name = "ai_base_url")
     val aiBaseUrl: String = "https://api.deepseek.com/v1",
     @ColumnInfo(name = "ai_api_key")
-    val aiApiKey: String = "",
+    val aiApiKey: String = "", // 仅内存传递，实际由 Keystore 加密存储，不再明文落库
     @ColumnInfo(name = "ai_model")
     val aiModel: String = "deepseek-chat",
     @ColumnInfo(name = "updated_at")

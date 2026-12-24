@@ -10,14 +10,14 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ScanRecordDao {
 
-    @Query("SELECT * FROM scan_records ORDER BY scanned_at DESC")
-    fun observeAll(): Flow<List<ScanRecordEntity>>
+    @Query("SELECT * FROM scan_records WHERE owner_id = :ownerId ORDER BY scanned_at DESC")
+    fun observeAllByOwner(ownerId: Long): Flow<List<ScanRecordEntity>>
 
-    @Query("SELECT * FROM scan_records ORDER BY scanned_at DESC LIMIT :limit")
-    fun observeRecent(limit: Int = 8): Flow<List<ScanRecordEntity>>
+    @Query("SELECT * FROM scan_records WHERE owner_id = :ownerId ORDER BY scanned_at DESC LIMIT :limit")
+    fun observeRecentByOwner(ownerId: Long, limit: Int = 8): Flow<List<ScanRecordEntity>>
 
-    @Query("SELECT * FROM scan_records WHERE scanned_at >= :sinceMillis ORDER BY scanned_at ASC")
-    fun observeSince(sinceMillis: Long): Flow<List<ScanRecordEntity>>
+    @Query("SELECT * FROM scan_records WHERE owner_id = :ownerId AND scanned_at >= :sinceMillis ORDER BY scanned_at ASC")
+    fun observeSinceByOwner(ownerId: Long, sinceMillis: Long): Flow<List<ScanRecordEntity>>
 
     @Query("SELECT * FROM scan_records WHERE id = :id LIMIT 1")
     fun observeById(id: Long): Flow<ScanRecordEntity?>
@@ -25,8 +25,17 @@ interface ScanRecordDao {
     @Query("SELECT * FROM scan_records WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): ScanRecordEntity?
 
-    @Query("SELECT * FROM scan_records ORDER BY scanned_at DESC")
-    suspend fun getAllSnapshot(): List<ScanRecordEntity>
+    @Query("SELECT * FROM scan_records WHERE owner_id = :ownerId ORDER BY scanned_at DESC")
+    suspend fun getAllSnapshotByOwner(ownerId: Long): List<ScanRecordEntity>
+
+    @Query(
+        """
+        SELECT * FROM scan_records
+        WHERE owner_id = :ownerId AND barcode = :barcode AND scanned_at >= :sinceMillis
+        ORDER BY scanned_at DESC LIMIT 1
+        """
+    )
+    suspend fun findRecentByBarcode(ownerId: Long, barcode: String, sinceMillis: Long): ScanRecordEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(record: ScanRecordEntity): Long
@@ -39,7 +48,4 @@ interface ScanRecordDao {
 
     @Query("DELETE FROM scan_records WHERE id = :id")
     suspend fun deleteById(id: Long)
-
-    @Query("DELETE FROM scan_records")
-    suspend fun clearAll()
 }

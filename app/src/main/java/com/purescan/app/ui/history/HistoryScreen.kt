@@ -47,10 +47,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,13 +57,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.purescan.app.data.repository.PureScanRepository
 import com.purescan.app.domain.model.RiskGrade
 import com.purescan.app.domain.model.RiskLevel
-import com.purescan.app.ui.components.riskGradeColors
 import com.purescan.app.ui.components.riskGradeLabel
+import com.purescan.app.ui.components.scoreTierColors
 import com.purescan.app.ui.home.RecentRecordCard
 import com.purescan.app.ui.theme.PureScanThemeTokens
+import com.purescan.app.ui.viewmodel.HistoryViewModel
+import com.purescan.app.ui.viewmodel.PureScanViewModelFactory
 import kotlinx.coroutines.launch
 
 @Composable
@@ -77,34 +79,25 @@ fun HistoryScreen(
     onOpenRecord: (Long) -> Unit,
     onOpenCompare: (Long, Long) -> Unit
 ) {
-    val allRecords by repository.observeAllRecords().collectAsState(initial = emptyList())
+    val viewModel: HistoryViewModel = viewModel(
+        key = "history_${preselectedCompareId}_${startInCompareMode}",
+        factory = PureScanViewModelFactory(
+            repository = repository,
+            preselectedCompareId = preselectedCompareId,
+            startInCompareMode = startInCompareMode
+        )
+    )
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val colors = MaterialTheme.colorScheme
     val ext = PureScanThemeTokens.colors
 
-    var query by remember { mutableStateOf("") }
-    var filter by remember { mutableStateOf("ALL") }
-    var compareMode by remember(preselectedCompareId, startInCompareMode) {
-        mutableStateOf(startInCompareMode || preselectedCompareId != null)
-    }
-    var selectedForCompare by remember(preselectedCompareId) {
-        mutableStateOf(if (preselectedCompareId != null) listOf(preselectedCompareId) else emptyList())
-    }
-
-    val filtered = remember(allRecords, query, filter) {
-        allRecords.filter { r ->
-            val matchQuery = query.isBlank() ||
-                r.productName.contains(query, ignoreCase = true) ||
-                r.brand.contains(query, ignoreCase = true) ||
-                r.rawIngredients.contains(query, ignoreCase = true)
-            val matchFilter = when (filter) {
-                "FAV" -> r.isFavorite
-                "ALL" -> true
-                else -> r.riskGrade == filter
-            }
-            matchQuery && matchFilter
-        }
-    }
+    val totalCount = uiState.totalCount
+    val filtered = uiState.filteredRecords
+    val query = uiState.query
+    val filter = uiState.filter
+    val compareMode = uiState.compareMode
+    val selectedForCompare = uiState.selectedForCompare
 
     Column(
         modifier = Modifier
@@ -120,14 +113,11 @@ fun HistoryScreen(
         ) {
             Column {
                 Text("扫描记录与 PK", style = MaterialTheme.typography.headlineMedium, color = colors.onBackground)
-                Text("共 ${allRecords.size} 条本地记录", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                Text("共 $totalCount 条本地记录", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
             FilterChip(
                 selected = compareMode,
-                onClick = {
-                    compareMode = !compareMode
-                    if (!compareMode) selectedForCompare = emptyList()
-                },
+                onClick = { viewModel.toggleCompareMode() },
                 leadingIcon = {
                     Icon(Icons.AutoMirrored.Rounded.CompareArrows, contentDescription = null, modifier = Modifier.size(16.dp))
                 },
@@ -170,7 +160,7 @@ fun HistoryScreen(
 
         OutlinedTextField(
             value = query,
-            onValueChange = { query = it },
+            onValueChange = { viewModel.setQuery(it) },
             placeholder = { Text("搜索商品名、品牌或配料关键词...") },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             singleLine = true,
@@ -189,7 +179,7 @@ fun HistoryScreen(
             items(filters) { (key, label) ->
                 FilterChip(
                     selected = filter == key,
-                    onClick = { filter = key },
+                    onClick = { viewModel.setFilter(key) },
                     label = { Text(label) }
                 )
             }
@@ -203,7 +193,7 @@ fun HistoryScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = if (allRecords.isEmpty()) "暂无扫描记录，回首页点「扫配料」开始体检" else "没有符合当前筛选条件的记录",
+                    text = if (totalCount == 0) "暂无扫描记录，回首页点「扫配料」开始体检" else "没有符合当前筛选条件的记录",
                     style = MaterialTheme.typography.bodyMedium,
                     color = ext.textMuted
                 )
@@ -220,11 +210,7 @@ fun HistoryScreen(
                         record = record,
                         onClick = {
                             if (compareMode) {
-                                selectedForCompare = when {
-                                    isSelected -> selectedForCompare - record.id
-                                    selectedForCompare.size < 2 -> selectedForCompare + record.id
-                                    else -> listOf(selectedForCompare[1], record.id)
-                                }
+                                viewModel.toggleSelectForCompare(record.id)
                             } else {
                                 onOpenRecord(record.id)
                             }
@@ -239,8 +225,8 @@ fun HistoryScreen(
                             } else {
                                 IconButton(
                                     onClick = {
+                                        viewModel.deleteRecord(record)
                                         scope.launch {
-                                            repository.deleteRecord(record.id)
                                             snackbarHostState.currentSnackbarData?.dismiss()
                                             val result = snackbarHostState.showSnackbar(
                                                 message = "已删除「${record.productName}」",
@@ -248,7 +234,7 @@ fun HistoryScreen(
                                                 duration = SnackbarDuration.Short
                                             )
                                             if (result == SnackbarResult.ActionPerformed) {
-                                                repository.restoreRecord(record)
+                                                viewModel.restoreRecord(record)
                                             }
                                         }
                                     },
@@ -433,7 +419,7 @@ private fun CompareHeaderCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val ext = PureScanThemeTokens.colors
-    val (fg, bg) = riskGradeColors(grade)
+    val (fg, bg) = scoreTierColors(score)
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),

@@ -87,6 +87,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.concurrent.futures.await
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.mlkit.vision.common.InputImage
@@ -173,7 +174,8 @@ fun ScannerScreen(
                         brand = res.product.brand,
                         barcode = res.product.barcode,
                         scanMode = "BARCODE",
-                        rawIngredients = res.product.rawIngredients
+                        rawIngredients = res.product.rawIngredients,
+                        nutritionJson = res.product.nutritionJson
                     )
                     isProcessing = false
                     statusMessage = null
@@ -690,7 +692,9 @@ private fun CameraPreviewView(
     val previewView = remember { PreviewView(context) }
 
     LaunchedEffect(mode) {
-        val provider = ProcessCameraProvider.getInstance(context).get()
+        val provider = runCatching {
+            ProcessCameraProvider.getInstance(context).await()
+        }.getOrNull() ?: return@LaunchedEffect
         val preview = Preview.Builder().build().also {
             it.surfaceProvider = previewView.surfaceProvider
         }

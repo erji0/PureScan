@@ -81,8 +81,8 @@ class SeedDataLoader(
         }
 
         val profileDao = database.userProfileDao()
-        if (profileDao.getProfile() == null) {
-            profileDao.upsert(UserProfileEntity())
+        if (profileDao.getProfile(0L) == null) {
+            profileDao.upsert(UserProfileEntity(ownerId = 0L))
         }
 
         // 预置演示账号 demo / 123456（加盐 SHA-256 存储，方便首次体验与课程答辩）

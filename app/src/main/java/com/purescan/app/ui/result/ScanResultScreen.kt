@@ -2,8 +2,10 @@ package com.purescan.app.ui.result
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -40,11 +42,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +53,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.purescan.app.data.repository.PureScanRepository
 import com.purescan.app.domain.model.MatchedIngredient
 import com.purescan.app.ui.components.CompactTrafficSummaryRow
@@ -60,7 +62,9 @@ import com.purescan.app.ui.components.HealthScoreGauge
 import com.purescan.app.ui.components.IngredientDetailBottomSheet
 import com.purescan.app.ui.components.NutritionLabelIngredientList
 import com.purescan.app.ui.theme.PureScanThemeTokens
-import kotlinx.coroutines.launch
+import com.purescan.app.ui.viewmodel.NutritionFacts
+import com.purescan.app.ui.viewmodel.PureScanViewModelFactory
+import com.purescan.app.ui.viewmodel.ScanResultViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,21 +74,24 @@ fun ScanResultScreen(
     onBack: () -> Unit,
     onStartCompare: (Long) -> Unit
 ) {
-    val record by repository.observeRecordById(recordId).collectAsState(initial = null)
+    val viewModel: ScanResultViewModel = viewModel(
+        key = "result_$recordId",
+        factory = PureScanViewModelFactory(repository = repository, recordId = recordId)
+    )
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
-    val scope = rememberCoroutineScope()
     val colors = MaterialTheme.colorScheme
     val ext = PureScanThemeTokens.colors
 
     var selectedIngredient by remember { mutableStateOf<MatchedIngredient?>(null) }
     var onlyShowRisky by remember { mutableStateOf(false) }
     var showRawDetails by remember { mutableStateOf(false) }
-    var aiStreamingText by remember { mutableStateOf("") }
-    var isStreamingAi by remember { mutableStateOf(false) }
 
-    val analysis = remember(record) {
-        record?.let { repository.decodeAnalysis(it) }
-    }
+    val record = uiState.record
+    val analysis = uiState.analysis
+    val nutrition = uiState.nutrition
+    val displayAiText = uiState.aiText
+    val isStreamingAi = uiState.isStreamingAi
 
     Scaffold(
         containerColor = colors.background,
@@ -102,9 +109,7 @@ fun ScanResultScreen(
                         IconButton(
                             onClick = {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                scope.launch {
-                                    repository.toggleFavorite(r.id, !r.isFavorite)
-                                }
+                                viewModel.toggleFavorite()
                             }
                         ) {
                             Icon(
@@ -133,8 +138,6 @@ fun ScanResultScreen(
             }
             return@Scaffold
         }
-
-        val displayAiText = aiStreamingText.ifBlank { current.aiSummary }
 
         LazyColumn(
             modifier = Modifier
@@ -260,6 +263,13 @@ fun ScanResultScreen(
                 )
             }
 
+            // 国标 GB 28050 营养成分表（有营养数据时展示）
+            if (nutrition != null) {
+                item {
+                    NutritionFactsTableCard(nutrition = nutrition)
+                }
+            }
+
             // AI 营养师流式点评
             item {
                 Surface(
@@ -313,20 +323,7 @@ fun ScanResultScreen(
                         }
 
                         Button(
-                            onClick = {
-                                if (isStreamingAi) return@Button
-                                isStreamingAi = true
-                                aiStreamingText = ""
-                                scope.launch {
-                                    val sb = StringBuilder()
-                                    repository.streamAiCommentary(current).collect { chunk ->
-                                        sb.append(chunk)
-                                        aiStreamingText = sb.toString()
-                                    }
-                                    repository.saveAiSummary(current.id, sb.toString())
-                                    isStreamingAi = false
-                                }
-                            },
+                            onClick = { viewModel.requestAiCommentary() },
                             enabled = !isStreamingAi,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier
@@ -422,4 +419,84 @@ fun ScanResultScreen(
             onDismiss = { selectedIngredient = null }
         )
     }
+}
+
+@Composable
+private fun NutritionFactsTableCard(nutrition: NutritionFacts) {
+    val colors = MaterialTheme.colorScheme
+    val ext = PureScanThemeTokens.colors
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = colors.surface,
+        border = BorderStroke(1.dp, ext.labelRuleHeavy.copy(alpha = 0.25f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .background(ext.labelRuleHeavy)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "营养成分表",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = ext.labelInk
+                )
+                Text(
+                    text = "每 100g / 100ml",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = ext.textMuted
+                )
+            }
+            HorizontalDivider(thickness = 1.dp, color = ext.labelRuleHeavy)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                nutrition.energyKj?.let { NutritionCell("能量", "${formatMetric(it)} kJ", false, Modifier.weight(1f)) }
+                nutrition.sugarG?.let { NutritionCell("糖", "${formatMetric(it)} g", it >= 10.0, Modifier.weight(1f)) }
+                nutrition.fatG?.let { NutritionCell("脂肪", "${formatMetric(it)} g", it >= 17.5, Modifier.weight(1f)) }
+                nutrition.sodiumMg?.let { NutritionCell("钠", "${formatMetric(it)} mg", it >= 600.0, Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NutritionCell(
+    label: String,
+    value: String,
+    isHigh: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val ext = PureScanThemeTokens.colors
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(text = label, style = MaterialTheme.typography.labelMedium, color = ext.textMuted)
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+            fontWeight = FontWeight.Bold,
+            color = if (isHigh) ext.riskRed else colors.onSurface
+        )
+    }
+}
+
+private fun formatMetric(value: Double): String {
+    return if (value % 1.0 == 0.0) value.toInt().toString() else String.format(java.util.Locale.CHINA, "%.1f", value)
 }
