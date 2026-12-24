@@ -51,7 +51,8 @@ fun HealthScoreGauge(
     val colors = MaterialTheme.colorScheme
     val ext = PureScanThemeTokens.colors
 
-    val targetFraction = (score.coerceIn(0, 100)) / 100f
+    val isUnscored = score < 0 || grade == RiskGrade.UNSCORED
+    val targetFraction = if (isUnscored) 0f else (score.coerceIn(0, 100)) / 100f
     var animTarget by remember { mutableFloatStateOf(if (reduceMotion) targetFraction else 0f) }
 
     LaunchedEffect(score, reduceMotion) {
@@ -72,6 +73,7 @@ fun HealthScoreGauge(
         RiskGrade.SAFE -> ext.riskGreen to ext.riskGreenContainer
         RiskGrade.MODERATE -> ext.riskYellow to ext.riskYellowContainer
         RiskGrade.HIGH_RISK -> ext.riskRed to ext.riskRedContainer
+        RiskGrade.UNSCORED -> ext.riskUnknown to ext.riskUnknownContainer
     }
     val trackColor = colors.surfaceVariant
 
@@ -79,7 +81,7 @@ fun HealthScoreGauge(
         modifier = modifier
             .size(size)
             .clearAndSetSemantics {
-                contentDescription = "健康评分 $score 分，评级 ${grade.label}"
+                contentDescription = if (isUnscored) "未识别到有效配料，未评分" else "健康评分 $score 分，评级 ${grade.label}"
             },
         contentAlignment = Alignment.Center
     ) {
@@ -118,7 +120,7 @@ fun HealthScoreGauge(
             verticalArrangement = Arrangement.spacedBy(if (isCompact) 2.dp else 3.dp)
         ) {
             Text(
-                text = "${(animatedFraction * 100f).roundToInt()}",
+                text = if (isUnscored) "--" else "${(animatedFraction * 100f).roundToInt()}",
                 fontSize = if (isCompact) 32.sp else 42.sp,
                 fontWeight = FontWeight.ExtraBold,
                 style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "tnum"),
@@ -126,7 +128,7 @@ fun HealthScoreGauge(
             )
             if (!isCompact) {
                 Text(
-                    text = "健康指数 / 100",
+                    text = if (isUnscored) "暂不计分" else "健康指数 / 100",
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.onSurfaceVariant
                 )
@@ -165,6 +167,7 @@ fun riskGradeColors(gradeName: String): Pair<Color, Color> {
 fun scoreTierColors(score: Int): Pair<Color, Color> {
     val ext = PureScanThemeTokens.colors
     return when {
+        score < 0 -> ext.riskUnknown to ext.riskUnknownContainer
         score >= 80 -> ext.riskGreen to ext.riskGreenContainer
         score >= 55 -> ext.riskYellow to ext.riskYellowContainer
         else -> ext.riskRed to ext.riskRedContainer
@@ -172,6 +175,7 @@ fun scoreTierColors(score: Int): Pair<Color, Color> {
 }
 
 fun shortGradeLabel(gradeName: String, score: Int): String = when {
+    gradeName == RiskGrade.UNSCORED.name || score < 0 -> "未识别"
     gradeName == RiskGrade.HIGH_RISK.name || score < 55 -> "避坑"
     score >= 80 && gradeName == RiskGrade.SAFE.name -> "优秀"
     score >= 80 -> "优选"

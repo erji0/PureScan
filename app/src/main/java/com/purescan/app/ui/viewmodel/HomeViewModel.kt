@@ -51,13 +51,14 @@ class HomeViewModel(
         }
         val weekStartMillis = weekStartCal.timeInMillis
 
+        val scoredRecords = records.filter { it.healthScore >= 0 }
         val weeklyRecords = records.filter { it.scannedAt >= weekStartMillis }
-        val todayRecords = records.filter { dayKeyFmt.format(Date(it.scannedAt)) == todayKey }
+        val todayScoredRecords = scoredRecords.filter { dayKeyFmt.format(Date(it.scannedAt)) == todayKey }
 
-        val todayScore = if (todayRecords.isEmpty()) null else todayRecords.map { it.healthScore }.average().toInt()
-        val fallbackAvg = if (records.isEmpty()) null else records.map { it.healthScore }.average().toInt()
+        val todayScore = if (todayScoredRecords.isEmpty()) null else todayScoredRecords.map { it.healthScore }.average().toInt()
+        val fallbackAvg = if (scoredRecords.isEmpty()) null else scoredRecords.map { it.healthScore }.average().toInt()
         val weeklyRedCount = weeklyRecords.sumOf { it.redCount }
-        val bars = buildLast7DaysBars(records)
+        val bars = buildLast7DaysBars(scoredRecords)
         val rangeText = if (bars.size >= 2) "${bars.first().dateLabel} – ${bars.last().dateLabel}" else ""
         val activeDays = bars.count { it.avgScore != null }
 

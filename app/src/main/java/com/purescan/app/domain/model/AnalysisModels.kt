@@ -14,7 +14,8 @@ enum class RiskLevel(val label: String) {
 enum class RiskGrade(val label: String, val subtitle: String) {
     SAFE("放心优选", "配料干净度较高，可作为日常安心之选"),
     MODERATE("适量食用", "含部分糖油或常规添加剂，建议控制食用频次"),
-    HIGH_RISK("建议避坑", "检出高风险成分或触发个人禁忌预警，请谨慎选择")
+    HIGH_RISK("建议避坑", "检出高风险成分或触发个人禁忌预警，请谨慎选择"),
+    UNSCORED("未评分", "未识别到有效配料成分，建议重新拍摄清晰配料表或手动输入")
 }
 
 data class ParsedToken(

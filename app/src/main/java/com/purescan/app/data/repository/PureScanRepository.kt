@@ -25,6 +25,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import retrofit2.HttpException
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 sealed interface BarcodeLookupResult {
     data class Found(val product: ProductCacheEntity, val fromRemote: Boolean) : BarcodeLookupResult
@@ -134,10 +138,10 @@ class PureScanRepository(
             return@withContext BarcodeLookupResult.Found(localHit, fromRemote = false)
         }
 
-        val remoteResponse = runCatching {
+        val remoteResult = runCatching {
             openFoodFactsApi.getProductByBarcode(barcode)
-        }.getOrNull()
-
+        }
+        val remoteResponse = remoteResult.getOrNull()
         val remoteProduct = remoteResponse?.product
         val remoteIngredients = remoteProduct?.bestIngredients().orEmpty()
 
@@ -156,10 +160,20 @@ class PureScanRepository(
             return@withContext BarcodeLookupResult.Found(cached, fromRemote = true)
         }
 
-        val reason = if (remoteResponse == null) {
-            "本地库未收录且当前网络不可达，请直接切换「拍配料表」离线识别"
-        } else {
-            "未在公开条码库找到该商品的完整配料，请使用「拍配料表」拍照秒识别"
+        val error = remoteResult.exceptionOrNull()
+        val reason = when {
+            error is HttpException && error.code() == 404 ->
+                "本地库与公开条码库均未收录该商品，请使用「拍配料表」拍照识别"
+            error is HttpException ->
+                "公开条码库服务暂不可用（HTTP ${error.code()}），请切换「拍配料表」离线识别"
+            error is SocketTimeoutException ->
+                "查询公开条码库超时，请直接切换「拍配料表」离线识别"
+            error is UnknownHostException || error is IOException ->
+                "无法连接公开条码库，请检查网络或切换「拍配料表」离线识别"
+            error != null ->
+                "公开条码库查询异常，请切换「拍配料表」离线识别"
+            else ->
+                "公开条码库暂未收录该商品的完整配料，请使用「拍配料表」拍照识别"
         }
         BarcodeLookupResult.NotFound(barcode, reason)
     }
@@ -209,7 +223,7 @@ class PureScanRepository(
             yellowCount = result.yellowCount,
             greenCount = result.greenCount,
             triggeredAlerts = result.triggeredAlerts.joinToString("|"),
-            aiSummary = existingRecent?.aiSummary.orEmpty(),
+            aiSummary = "", // Reanalysis invalidates the previous commentary.
             photoPath = photoPath.ifBlank { existingRecent?.photoPath.orEmpty() },
             isFavorite = existingRecent?.isFavorite ?: false,
             scannedAt = now

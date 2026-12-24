@@ -32,17 +32,7 @@ class HealthScoreEngine {
     ): IngredientAnalysisResult {
         val tokens = IngredientParser.parse(rawIngredientsText)
         if (tokens.isEmpty()) {
-            return IngredientAnalysisResult(
-                healthScore = 70,
-                riskGrade = RiskGrade.MODERATE,
-                redCount = 0,
-                yellowCount = 0,
-                greenCount = 0,
-                unknownCount = 0,
-                items = emptyList(),
-                triggeredAlerts = listOf("未识别到有效配料条目，请确认文本或重新拍摄配料表"),
-                highlights = listOf("建议手动补充配料文本后重新分析")
-            )
+            return unscoredResult(emptyList())
         }
 
         val exactMap = mutableMapOf<String, IngredientEntity>()
@@ -178,6 +168,11 @@ class HealthScoreEngine {
         val greenCount = matchedItems.count { it.riskLevel == RiskLevel.GREEN }
         val unknownCount = matchedItems.count { it.riskLevel == RiskLevel.UNKNOWN }
 
+        // 若所有切分词均未命中任何已知成分/添加剂（如拍到非配料区域或乱码），不予打分
+        if (redCount == 0 && yellowCount == 0 && greenCount == 0 && !hasAllergenHit) {
+            return unscoredResult(matchedItems)
+        }
+
         var finalScore = (100.0 - totalPenalty).roundToInt().coerceIn(0, 100)
         if (redCount == 0 && yellowCount == 0 && matchedItems.size <= 4) {
             finalScore = maxOf(finalScore, 96)
@@ -286,5 +281,22 @@ class HealthScoreEngine {
             list.add("已按「${dietGoal.label}」模式动态调整风险权重")
         }
         return list
+    }
+
+    private fun unscoredResult(items: List<MatchedIngredient>): IngredientAnalysisResult {
+        return IngredientAnalysisResult(
+            healthScore = -1,
+            riskGrade = RiskGrade.UNSCORED,
+            redCount = 0,
+            yellowCount = 0,
+            greenCount = 0,
+            unknownCount = items.size,
+            items = items,
+            triggeredAlerts = emptyList(),
+            highlights = listOf(
+                "未识别到有效食品配料，本次不计入健康评分与周趋势",
+                "请将镜头对准包装背面的“配料表”区域重新拍摄，或手动粘贴配料文本"
+            )
+        )
     }
 }

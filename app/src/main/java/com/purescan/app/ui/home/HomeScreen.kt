@@ -232,22 +232,20 @@ fun HomeScreen(
                         }
                     }
 
-                    // 卡片内两张纯白扫描主按钮
+                    // 卡片内两张紧凑纯白扫描按钮（无副标题）
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         HeroWhiteActionCard(
                             icon = Icons.Rounded.QrCodeScanner,
                             title = "扫条形码",
-                            subtitle = "三级库极速查询",
                             onClick = onOpenBarcodeScanner,
                             modifier = Modifier.weight(1f)
                         )
                         HeroWhiteActionCard(
                             icon = Icons.Rounded.CameraAlt,
                             title = "拍配料表",
-                            subtitle = "离线中文识别",
                             onClick = onOpenOcrScanner,
                             modifier = Modifier.weight(1f)
                         )
@@ -501,29 +499,29 @@ private fun HeroRightMetric(value: String, label: String) {
 private fun HeroWhiteActionCard(
     icon: ImageVector,
     title: String,
-    subtitle: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .defaultMinSize(minHeight = 54.dp)
+            .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(14.dp),
         color = colors.surface
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 14.dp, horizontal = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+                .padding(vertical = 10.dp, horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
                     .background(colors.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
@@ -531,21 +529,16 @@ private fun HeroWhiteActionCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = colors.onPrimaryContainer,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(19.dp)
                 )
             }
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = colors.onSurface
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                color = colors.onSurface,
+                maxLines = 1
             )
         }
     }
@@ -615,8 +608,8 @@ private fun PresetProductPill(
     val ext = PureScanThemeTokens.colors
     Surface(
         modifier = Modifier
-            .width(210.dp)
-            .height(138.dp)
+            .width(166.dp)
+            .height(92.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
@@ -626,32 +619,30 @@ private fun PresetProductPill(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = product.category.ifBlank { product.brand },
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = product.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            Text(
+                text = product.category.ifBlank { product.brand },
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = product.name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Text(
                 text = product.rawIngredients,
                 style = MaterialTheme.typography.labelMedium,
                 color = ext.textMuted,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -672,7 +663,8 @@ fun RecentRecordCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val ext = PureScanThemeTokens.colors
-    val (scoreFg, scoreBg) = scoreTierColors(record.healthScore)
+    val isUnscored = record.healthScore < 0 || record.riskGrade == "UNSCORED"
+    val (scoreFg, scoreBg) = scoreTierColors(if (isUnscored) -1 else record.healthScore)
     val shortGrade = shortGradeLabel(record.riskGrade, record.healthScore)
     val dateStr = remember(record.scannedAt) {
         SimpleDateFormat("MM/dd HH:mm", Locale.CHINA).format(Date(record.scannedAt))
@@ -757,22 +749,32 @@ fun RecentRecordCard(
                     style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                     color = ext.textMuted
                 )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    ColorDotCount(ext.riskRed, "红 ${record.redCount}")
-                    ColorDotCount(ext.riskYellow, "黄 ${record.yellowCount}")
-                    ColorDotCount(ext.riskGreen, "绿 ${record.greenCount}")
-                }
-                if (record.triggeredAlerts.isNotBlank()) {
+                if (isUnscored) {
                     Text(
-                        text = record.alertList().first(),
+                        text = "未识别到有效配料，不计入评分",
                         style = MaterialTheme.typography.labelMedium,
-                        color = ext.riskRed,
+                        color = ext.textMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                } else {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ColorDotCount(ext.riskRed, "红 ${record.redCount}")
+                        ColorDotCount(ext.riskYellow, "黄 ${record.yellowCount}")
+                        ColorDotCount(ext.riskGreen, "绿 ${record.greenCount}")
+                    }
+                    if (record.triggeredAlerts.isNotBlank()) {
+                        Text(
+                            text = record.alertList().first(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = ext.riskRed,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
 
@@ -787,7 +789,7 @@ fun RecentRecordCard(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "${record.healthScore}",
+                        text = if (isUnscored) "--" else "${record.healthScore}",
                         style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
                         fontWeight = FontWeight.ExtraBold,
                         color = scoreFg

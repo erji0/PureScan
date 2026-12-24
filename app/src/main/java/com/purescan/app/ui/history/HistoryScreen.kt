@@ -373,7 +373,14 @@ fun HistoryScreen(
                             record = record,
                             onClick = {
                                 if (compareMode) {
-                                    viewModel.toggleSelectForCompare(record.id)
+                                    if (record.healthScore < 0 || record.riskGrade == RiskGrade.UNSCORED.name) {
+                                        scope.launch {
+                                            snackbarHostState.currentSnackbarData?.dismiss()
+                                            snackbarHostState.showSnackbar("未识别到配料的记录无法参与 PK 对比")
+                                        }
+                                    } else {
+                                        viewModel.toggleSelectForCompare(record.id)
+                                    }
                                 } else {
                                     onOpenRecord(record.id)
                                 }

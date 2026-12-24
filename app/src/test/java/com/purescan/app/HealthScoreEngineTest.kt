@@ -84,4 +84,24 @@ class HealthScoreEngineTest {
         assertTrue(result.triggeredAlerts.any { it.contains("阿斯巴甜") })
         assertTrue(result.items.any { it.matchedName == "阿斯巴甜" && it.triggeredByProfile })
     }
+
+    @Test
+    fun `empty or unrecognized OCR text returns UNSCORED without fake score`() {
+        val emptyRes = engine.analyze("", sampleKb)
+        val gibberishRes = engine.analyze("包装印刷批号 ABC123456 净含量", sampleKb)
+
+        assertEquals(-1, emptyRes.healthScore)
+        assertEquals(RiskGrade.UNSCORED, emptyRes.riskGrade)
+        assertEquals(-1, gibberishRes.healthScore)
+        assertEquals(RiskGrade.UNSCORED, gibberishRes.riskGrade)
+    }
+
+    @Test
+    fun `normal food with some unlisted ordinary ingredients still scores normally`() {
+        val result = engine.analyze("水、生牛乳、蔓越莓干、红提干", sampleKb)
+
+        assertTrue("应正常打分而非未评分，实际为 ${result.healthScore}", result.healthScore >= 80)
+        assertEquals(RiskGrade.SAFE, result.riskGrade)
+        assertEquals(2, result.unknownCount)
+    }
 }

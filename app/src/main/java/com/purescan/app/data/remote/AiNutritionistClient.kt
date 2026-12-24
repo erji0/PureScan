@@ -198,7 +198,7 @@ class AiNutritionistClient(
 
         val userPrompt = buildString {
             appendLine("食品名称：$productName")
-            appendLine("综合健康评分：${analysis.healthScore}/100（${analysis.riskGrade.label}）")
+            if (analysis.healthScore < 0) appendLine("配料信息不足，暂不提供综合评分。") else appendLine("综合健康评分：${analysis.healthScore}/100（${analysis.riskGrade.label}）")
             appendLine("红灯成分数：${analysis.redCount}，黄灯数：${analysis.yellowCount}，绿灯数：${analysis.greenCount}")
             appendLine("原始配料表：$rawIngredients")
             appendLine("用户饮食目标：${profile.dietGoalEnum().label}")
@@ -285,6 +285,7 @@ class AiNutritionistClient(
     ): String {
         val verdict = when {
             analysis.triggeredAlerts.any { it.contains("过敏原") } -> "【强烈避坑】检测到您的个人过敏原冲突，不建议购买食用！"
+            analysis.healthScore < 0 -> "配料信息不足，暂不提供综合评分。请核对配料表并查看已识别的提示。"
             analysis.healthScore >= 85 -> "【放心优选】「$productName」配料干净度优秀（${analysis.healthScore} 分），适合日常选择。"
             analysis.healthScore >= 60 -> "【偶尔解馋】「$productName」综合 ${analysis.healthScore} 分，存在一定糖油或添加剂负担，建议控制频率。"
             else -> "【建议避坑】「$productName」综合仅 ${analysis.healthScore} 分，高风险成分较多，建议寻找更清洁的替代品。"

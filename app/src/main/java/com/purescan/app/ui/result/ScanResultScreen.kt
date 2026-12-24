@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.purescan.app.data.repository.PureScanRepository
 import com.purescan.app.domain.model.MatchedIngredient
+import com.purescan.app.domain.model.RiskGrade
 import com.purescan.app.ui.components.CompactTrafficSummaryRow
 import com.purescan.app.ui.components.HealthScoreGauge
 import com.purescan.app.ui.components.IngredientDetailBottomSheet
@@ -202,11 +203,13 @@ fun ScanResultScreen(
                                 color = colors.onSurfaceVariant
                             )
 
-                            CompactTrafficSummaryRow(
-                                redCount = analysis.redCount,
-                                yellowCount = analysis.yellowCount,
-                                greenCount = analysis.greenCount
-                            )
+                            if (analysis.riskGrade != RiskGrade.UNSCORED) {
+                                CompactTrafficSummaryRow(
+                                    redCount = analysis.redCount,
+                                    yellowCount = analysis.yellowCount,
+                                    greenCount = analysis.greenCount
+                                )
+                            }
                         }
                     }
                 }
@@ -253,102 +256,142 @@ fun ScanResultScreen(
                 }
             }
 
-            // 核心产品辨识度：按 GB 7718 原始顺位展示的食品标签竖向配料表
-            item {
-                NutritionLabelIngredientList(
-                    items = analysis.items,
-                    onlyShowRisky = onlyShowRisky,
-                    onToggleFilter = { onlyShowRisky = it },
-                    onSelect = { selectedIngredient = it }
-                )
-            }
-
-            // 国标 GB 28050 营养成分表（有营养数据时展示）
-            if (nutrition != null) {
+            // 未识别到有效配料：展示清晰的引导卡，不展示无意义的配料打分表与 PK 对比
+            if (analysis.riskGrade == RiskGrade.UNSCORED) {
                 item {
-                    NutritionFactsTableCard(nutrition = nutrition)
-                }
-            }
-
-            // AI 营养师流式点评
-            item {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = colors.surface,
-                    border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.3f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = ext.riskUnknownContainer,
+                        border = BorderStroke(1.dp, colors.outline),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.AutoAwesome,
-                                    contentDescription = null,
-                                    tint = colors.primary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text("AI 营养师点评", style = MaterialTheme.typography.titleMedium, color = colors.primary)
-                            }
-                            if (isStreamingAi) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(16.dp),
-                                    strokeWidth = 2.dp,
-                                    color = colors.primary
-                                )
-                            }
-                        }
-
-                        if (displayAiText.isNotBlank()) {
                             Text(
-                                text = displayAiText,
-                                style = MaterialTheme.typography.bodyLarge,
+                                text = if (analysis.items.isEmpty()) "未能识别到有效食品配料" else "配料信息不足，暂不评分",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
                                 color = colors.onSurface
                             )
-                        } else {
                             Text(
-                                text = "结合你的饮食目标、过敏原和配料顺位，给出一句人话版购买建议。",
+                                text = if (analysis.items.isEmpty()) "请对准配料表重新拍摄，或手动输入配料。" else "部分配料尚未收录，本次不计入健康评分与 7 日趋势。请核对配料文本，已识别的成分仍可在下方查看。",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.onSurfaceVariant
                             )
-                        }
-
-                        Button(
-                            onClick = { viewModel.requestAiCommentary() },
-                            enabled = !isStreamingAi,
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = 48.dp)
-                        ) {
-                            Text(if (displayAiText.isBlank()) "让 AI 点评一下" else "重新点评")
+                            Button(
+                                onClick = onBack,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp)
+                                    .defaultMinSize(minHeight = 46.dp)
+                            ) {
+                                Text("返回重新识别")
+                            }
                         }
                     }
                 }
             }
+            if (analysis.items.isNotEmpty()) {
+                // 核心产品辨识度：按 GB 7718 原始顺位展示的食品标签竖向配料表
+                item {
+                    NutritionLabelIngredientList(
+                        items = analysis.items,
+                        onlyShowRisky = onlyShowRisky,
+                        onToggleFilter = { onlyShowRisky = it },
+                        onSelect = { selectedIngredient = it }
+                    )
+                }
 
-            // 找一款零食 PK 对比
-            item {
-                OutlinedButton(
-                    onClick = { onStartCompare(current.id) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, colors.primary)
-                ) {
-                    Icon(Icons.AutoMirrored.Rounded.CompareArrows, contentDescription = null)
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text("和其他食品 PK 对比", fontWeight = FontWeight.SemiBold)
+                // 国标 GB 28050 营养成分表（有营养数据时展示）
+                if (nutrition != null) {
+                    item {
+                        NutritionFactsTableCard(nutrition = nutrition)
+                    }
+                }
+
+                // AI 营养师流式点评
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = colors.surface,
+                        border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.3f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AutoAwesome,
+                                        contentDescription = null,
+                                        tint = colors.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text("AI 营养师点评", style = MaterialTheme.typography.titleMedium, color = colors.primary)
+                                }
+                                if (isStreamingAi) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(16.dp),
+                                        strokeWidth = 2.dp,
+                                        color = colors.primary
+                                    )
+                                }
+                            }
+
+                            if (displayAiText.isNotBlank()) {
+                                Text(
+                                    text = displayAiText,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = colors.onSurface
+                                )
+                            } else {
+                                Text(
+                                    text = "结合你的饮食目标、过敏原和配料顺位，给出一句人话版购买建议。",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.onSurfaceVariant
+                                )
+                            }
+
+                            Button(
+                                onClick = { viewModel.requestAiCommentary() },
+                                enabled = !isStreamingAi,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 48.dp)
+                            ) {
+                                Text(if (displayAiText.isBlank()) "让 AI 点评一下" else "重新点评")
+                            }
+                        }
+                    }
+                }
+
+                // 找一款零食 PK 对比
+                item {
+                    OutlinedButton(
+                        onClick = { onStartCompare(current.id) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, colors.primary)
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.CompareArrows, contentDescription = null)
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text("和其他食品 PK 对比", fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
 

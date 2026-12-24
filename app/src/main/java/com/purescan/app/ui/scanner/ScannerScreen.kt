@@ -129,6 +129,8 @@ fun ScannerScreen(
     var torchEnabled by remember { mutableStateOf(false) }
     var isProcessing by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
+    var scanError by remember { mutableStateOf<String?>(null) }
+    var restoreDraftAfterError by remember { mutableStateOf(false) }
 
     var pendingUnmatchedBarcode by remember { mutableStateOf<String?>(null) }
     var showBarcodeNotFoundDialog by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -161,12 +163,28 @@ fun ScannerScreen(
         hasCameraPermission = granted
     }
 
+    fun launchScanWork(restoreDraft: Boolean = false, work: suspend () -> Unit) {
+        scope.launch {
+            try {
+                work()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                restoreDraftAfterError = restoreDraft
+                scanError = "处理失败，请检查输入后重试。"
+            } finally {
+                isProcessing = false
+                statusMessage = null
+            }
+        }
+    }
+
     fun handleBarcodeValue(code: String) {
         if (isProcessing) return
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         isProcessing = true
         statusMessage = "正在查询条码 $code ..."
-        scope.launch {
+        launchScanWork {
             when (val res = repository.lookupBarcode(code)) {
                 is BarcodeLookupResult.Found -> {
                     val id = repository.analyzeAndSave(
@@ -287,7 +305,7 @@ fun ScannerScreen(
                 onBarcodeFrame = { imageProxy ->
                     analyzeBarcodeFrame(
                         imageProxy = imageProxy,
-                        isBarcodeMode = (mode == ScanModeTab.BARCODE && !isProcessing && !showManualSheet && showBarcodeNotFoundDialog == null),
+                        isBarcodeMode = (mode == ScanModeTab.BARCODE && !isProcessing && !showManualSheet && showBarcodeNotFoundDialog == null && scanError == null),
                         scanner = barcodeScanner,
                         onDetected = { code -> handleBarcodeValue(code) }
                     )
@@ -513,6 +531,21 @@ fun ScannerScreen(
         }
     }
 
+    if (scanError != null) {
+        AlertDialog(
+            onDismissRequest = { scanError = null },
+            title = { Text("处理失败") },
+            text = { Text(scanError.orEmpty()) },
+            confirmButton = {
+                Button(onClick = {
+                    scanError = null
+                    if (restoreDraftAfterError) showManualSheet = true
+                    restoreDraftAfterError = false
+                }) { Text(if (restoreDraftAfterError) "返回编辑" else "重新扫描") }
+            }
+        )
+    }
+
     showBarcodeNotFoundDialog?.let { (code, reason) ->
         AlertDialog(
             onDismissRequest = { showBarcodeNotFoundDialog = null },
@@ -626,7 +659,7 @@ fun ScannerScreen(
                             showManualSheet = false
                             isProcessing = true
                             statusMessage = "正在评估配料风险..."
-                            scope.launch {
+                            launchScanWork(restoreDraft = true) {
                                 val id = repository.analyzeAndSave(
                                     productName = draftName.ifBlank { "自定义配料分析" },
                                     barcode = draftBarcode.takeIf { it.isNotBlank() },
