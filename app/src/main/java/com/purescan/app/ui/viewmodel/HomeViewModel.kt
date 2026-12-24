@@ -2,6 +2,7 @@ package com.purescan.app.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.purescan.app.data.local.entity.DietGoal
 import com.purescan.app.data.local.entity.ProductCacheEntity
 import com.purescan.app.data.local.entity.ScanRecordEntity
 import com.purescan.app.data.local.entity.UserProfileEntity
@@ -77,6 +78,14 @@ class HomeViewModel(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = HomeUiState()
     )
+
+    fun updateDietGoal(goal: DietGoal) {
+        val current = uiState.value.profile
+        if (current.dietGoalEnum() == goal) return
+        viewModelScope.launch {
+            repository.saveUserProfile(current.copy(dietGoal = goal.name))
+        }
+    }
 
     fun analyzePresetProduct(product: ProductCacheEntity, onReady: (Long) -> Unit) {
         viewModelScope.launch {

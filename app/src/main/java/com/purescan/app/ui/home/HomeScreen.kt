@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -25,19 +26,25 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CompareArrows
 import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Fastfood
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.purescan.app.data.local.entity.DietGoal
 import com.purescan.app.data.local.entity.ProductCacheEntity
 import com.purescan.app.data.local.entity.ScanRecordEntity
 import com.purescan.app.data.repository.PureScanRepository
@@ -66,6 +74,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     repository: PureScanRepository,
@@ -85,6 +94,7 @@ fun HomeScreen(
     val presetProducts = uiState.presetProducts
     val displayScore = uiState.todayScore ?: uiState.fallbackAvgScore
     val isTodayScore = uiState.todayScore != null
+    var showDietGoalSheet by remember { mutableStateOf(false) }
 
     val colors = MaterialTheme.colorScheme
     val ext = PureScanThemeTokens.colors
@@ -123,7 +133,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .defaultMinSize(minHeight = 40.dp)
                         .clip(RoundedCornerShape(999.dp))
-                        .clickable(onClick = onOpenProfile)
+                        .clickable { showDietGoalSheet = true }
                 ) {
                     Row(
                         modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
@@ -325,22 +335,6 @@ fun HomeScreen(
                         }
 
                         WeeklyStatsChart(bars = uiState.weeklyBars)
-
-                        if (uiState.activeDaysInWeek < 3) {
-                            val remain = (3 - uiState.activeDaysInWeek).coerceAtLeast(1)
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = colors.surfaceVariant.copy(alpha = 0.7f),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(
-                                    text = "再扫描 $remain 件，即可看到更完整的周趋势。",
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = colors.onSurfaceVariant
-                                )
-                            }
-                        }
                     }
                 }
             }
@@ -417,6 +411,69 @@ fun HomeScreen(
                     record = record,
                     onClick = { onOpenRecord(record.id) }
                 )
+            }
+        }
+    }
+
+    // 首页内直接切换饮食目标（不跳转「我的」页）
+    if (showDietGoalSheet) {
+        val currentGoal = profile.dietGoalEnum()
+        ModalBottomSheet(onDismissRequest = { showDietGoalSheet = false }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "切换饮食目标",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onSurface
+                )
+                DietGoal.entries.forEach { goal ->
+                    val selected = goal == currentGoal
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (selected) colors.primaryContainer else colors.surface,
+                        border = BorderStroke(1.dp, if (selected) colors.primary else colors.outline.copy(alpha = 0.6f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 56.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable {
+                                viewModel.updateDietGoal(goal)
+                                showDietGoalSheet = false
+                            }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (selected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                                contentDescription = null,
+                                tint = if (selected) colors.onPrimaryContainer else ext.textMuted
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = goal.label,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (selected) colors.onPrimaryContainer else colors.onSurface
+                                )
+                                Text(
+                                    text = goal.subtitle,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (selected) colors.onPrimaryContainer.copy(alpha = 0.85f) else colors.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -559,6 +616,7 @@ private fun PresetProductPill(
     Surface(
         modifier = Modifier
             .width(210.dp)
+            .height(138.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
@@ -566,24 +624,29 @@ private fun PresetProductPill(
         border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.55f))
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = product.category.ifBlank { product.brand },
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.primary
-            )
-            Text(
-                text = product.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = colors.onSurface,
-                maxLines = 2,
-                minLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = product.category.ifBlank { product.brand },
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = product.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Text(
                 text = product.rawIngredients,
                 style = MaterialTheme.typography.labelMedium,
