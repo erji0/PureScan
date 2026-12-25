@@ -39,19 +39,23 @@ object MlKitRecognitionHelper {
     suspend fun recognizeTextFromUri(context: Context, uri: Uri): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val bitmap = decodeSampledBitmap(context, uri, maxDimension = 1600)
-                    ?: error("无法读取所选图片")
+                val client = createChineseOcrClient()
                 try {
-                    val image = InputImage.fromBitmap(bitmap, 0)
-                    val client = createChineseOcrClient()
-                    try {
-                        val visionText = client.process(image).await()
-                        visionText.text.trim()
-                    } finally {
-                        client.close()
+                    // 优先使用 fromFilePath：自动读取手机照片 EXIF 旋转方向且保留原始高清分辨率，避免小字被压糊
+                    val image = runCatching { InputImage.fromFilePath(context, uri) }.getOrNull()
+                    if (image != null) {
+                        client.process(image).await().text.trim()
+                    } else {
+                        val bitmap = decodeSampledBitmap(context, uri, maxDimension = 2800)
+                            ?: error("无法读取所选图片")
+                        try {
+                            client.process(InputImage.fromBitmap(bitmap, 0)).await().text.trim()
+                        } finally {
+                            bitmap.recycle()
+                        }
                     }
                 } finally {
-                    bitmap.recycle()
+                    client.close()
                 }
             }
         }
@@ -73,19 +77,24 @@ object MlKitRecognitionHelper {
     suspend fun recognizeBarcodeFromUri(context: Context, uri: Uri): Result<String?> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val bitmap = decodeSampledBitmap(context, uri, maxDimension = 1600)
-                    ?: error("无法读取所选图片")
+                val scanner = createBarcodeScanner()
                 try {
-                    val image = InputImage.fromBitmap(bitmap, 0)
-                    val scanner = createBarcodeScanner()
-                    try {
-                        val barcodes = scanner.process(image).await()
-                        barcodes.firstOrNull { !it.rawValue.isNullOrBlank() }?.rawValue?.trim()
-                    } finally {
-                        scanner.close()
+                    val image = runCatching { InputImage.fromFilePath(context, uri) }.getOrNull()
+                    if (image != null) {
+                        scanner.process(image).await()
+                            .firstOrNull { !it.rawValue.isNullOrBlank() }?.rawValue?.trim()
+                    } else {
+                        val bitmap = decodeSampledBitmap(context, uri, maxDimension = 2400)
+                            ?: error("无法读取所选图片")
+                        try {
+                            scanner.process(InputImage.fromBitmap(bitmap, 0)).await()
+                                .firstOrNull { !it.rawValue.isNullOrBlank() }?.rawValue?.trim()
+                        } finally {
+                            bitmap.recycle()
+                        }
                     }
                 } finally {
-                    bitmap.recycle()
+                    scanner.close()
                 }
             }
         }

@@ -144,7 +144,7 @@ fun ScannerScreen(
     var cameraRef by remember { mutableStateOf<Camera?>(null) }
     val imageCapture = remember {
         ImageCapture.Builder()
-            .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+            .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
             .build()
     }
     val cameraExecutor = remember { Executors.newSingleThreadExecutor() }

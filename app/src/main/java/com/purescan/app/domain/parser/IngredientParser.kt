@@ -11,10 +11,10 @@ import com.purescan.app.domain.model.ParsedToken
  */
 object IngredientParser {
 
-    private val startMarkerRegex = Regex("""(配料表?|主要原料|成分表?)\s*[:：]""")
+    private val startMarkerRegex = Regex("""(配料表?|主要原料|成分表?)\s*[:：;；]|(配料表?|主要原料)\s+""")
 
     private val endMarkerRegex = Regex(
-        """(致敏原?提示|致敏物质|过敏原?信息|可能含有|生产日期|保质期|贮存条件|储存条件|保存方法|食用方法|营养成分表?|产品标准号?|执行标准|食品生产许可证|产地|净含量|委托方|制造商|经销商)\s*[:：]?"""
+        """(致敏原?信息|致敏原?提示|致敏物质|过敏原?信息|可能含有|生产日期|保质期|贮存条件|储存条件|保存方法|食用方法|营养成分表?|产品标准号?|执行标准|食品生产许可证|产地|净含量|委托方|制造商|经销商|每\s*100\s*[克gG])\s*[:：]?"""
     )
 
     private val sectionHeaderRegex = Regex(
@@ -41,11 +41,23 @@ object IngredientParser {
         val startMatch = startMarkerRegex.find(text)
         if (startMatch != null) {
             text = text.substring(startMatch.range.last + 1).trim()
-        }
-
-        val endMatch = endMarkerRegex.find(text)
-        if (endMatch != null && endMatch.range.first > 2) {
-            text = text.substring(0, endMatch.range.first).trim()
+            val endMatch = endMarkerRegex.find(text)
+            if (endMatch != null && endMatch.range.first > 2) {
+                text = text.substring(0, endMatch.range.first).trim()
+            }
+        } else {
+            // 未找到“配料:”标记时，仅当结尾噪声出现在中后段且前面已像配料列表（含顿号/逗号）才截断，
+            // 避免把印在配料表上方的“贮存条件/食品生产许可证”误当结尾，直接砍掉下方真正的配料表
+            val endMatch = endMarkerRegex.find(text)
+            if (endMatch != null && endMatch.range.first > 2) {
+                val prefix = text.substring(0, endMatch.range.first)
+                if (prefix.contains('、') || prefix.count { it == '，' || it == ',' } >= 2) {
+                    val rest = text.substring(endMatch.range.last + 1)
+                    if (!rest.contains("配料") && !rest.contains("、")) {
+                        text = prefix.trim()
+                    }
+                }
+            }
         }
 
         return text.trimEnd('。', '.', '；', ';', '，', ',', '、')
